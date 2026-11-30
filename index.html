@@ -1947,6 +1947,91 @@ th{background:#14583e}
 @media(max-width:530px){.app-header::after{display:none}.modal-vigencia .modal-body{padding:17px}.modal-vigencia .tipo-opciones{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.copoNavidad{animation:none;display:none}}
 @media print{#nieveNavidad,.modal-vigencia,.guia-temporal{display:none!important}.app-header::after{display:none!important}}
+/* Credencial azul noche y plata, compartida por pantalla, impresión y PDF. */
+#panelFrente,#panelAtras{
+--plata:linear-gradient(105deg,#8e969c,#f5f7f8 32%,#b4bcc2 58%,#fafafa 78%,#90999f);
+background-image:radial-gradient(ellipse at 50% 70%,#102a3a,#05131e 80%)!important;
+border:3px solid #54616b!important;
+border-radius:19px;
+color:#fff;
+}
+#panelFrente::before,#panelAtras::before{
+content:"";
+position:absolute;
+inset:11px;
+width:auto;
+height:auto;
+border:2px solid #9da8af;
+background:none;
+pointer-events:none;
+}
+.esquina-plata{
+position:absolute;
+width:116px;
+height:28px;
+background:var(--plata);
+transform:rotate(-43deg);
+}
+.esquina-plata.inicio{left:-26px;top:21px}
+.esquina-plata.fin{right:-26px;bottom:21px}
+.marca-tarjeta{
+position:absolute;
+font-size:37px;
+font-weight:900;
+letter-spacing:1px;
+text-align:center;
+}
+.frente .marca-tarjeta{left:160px;top:24px;width:643px}
+.atras .marca-tarjeta{left:0;top:21px;width:100%}
+.logo-frente{
+position:absolute;left:78px;top:24px;width:82px;height:82px;
+object-fit:contain;background:white;border-radius:50%;padding:3px;
+}
+.placa-plata{position:relative;color:#061520;z-index:0}
+.placa-plata::before{
+content:"";position:absolute;inset:0;background:var(--plata);
+transform:skewX(-20deg);z-index:-1;
+}
+#vFolioFrente{
+position:absolute;left:320px;top:72px;width:365px;text-align:center;
+font-size:38px;font-weight:900;letter-spacing:2px;
+}
+.ficha-frente{
+position:absolute;left:75px;top:127px;width:674px;
+border-left:7px solid #c4ccd1;padding-left:23px;
+}
+.fila-tarjeta{padding:4px 0 6px;border-top:1px solid #849098}
+.fila-tarjeta:last-child{padding-bottom:0}
+.etiqueta-tarjeta{display:block;color:#d1d8de;font-size:15px;font-weight:800;text-transform:uppercase}
+.valor-tarjeta{font-size:24px;line-height:1.06;font-weight:900;overflow-wrap:anywhere}
+#vNombre{font-size:30px}
+#vEstatus{display:inline-block;min-width:140px;text-align:center;margin:2px 10px 0;padding:2px 12px}
+#vFoto{right:44px;top:83px;width:295px;height:383px;border:5px solid #b7c1c8;color:#061520}
+.banda-vigencia{
+position:absolute;left:99px;right:99px;top:76px;height:67px;
+border:2px solid #b7c1c8;text-align:center;
+display:flex;align-items:center;justify-content:center;gap:26px;
+}
+#panelAtras #vVigencia{
+position:static!important;width:auto!important;padding:0!important;
+color:white!important;font-size:28px!important;font-weight:900!important;
+}
+#vAnioVigencia{font-size:49px;font-weight:900;font-style:italic;border-left:2px solid white;padding-left:26px}
+#panelAtras #vOperacion{left:93px;top:152px;width:928px;padding:6px 16px;font-size:22px;color:#061520}
+#panelAtras .atras-texto{left:65px;top:193px;width:984px;color:white;font-size:17px}
+#panelAtras .azul{color:white}
+#panelAtras .cuadro,#panelAtras .qr-box{
+top:229px!important;width:218px!important;height:218px!important;
+border:0!important;
+}
+#panelAtras .cuadro{left:253px}
+#panelAtras .qr-box{left:643px!important}
+.separador-reverso{position:absolute;top:249px;left:50%;height:178px;border-left:2px solid #c6cfd5}
+#panelAtras .escanee{
+left:157px;top:458px;width:800px;padding:7px 0;border:2px solid #b7c1c8;
+font-size:27px;color:white;
+}
+#panelAtras #vEstadoAtras{display:none}
 </style>
 </head>
 
@@ -1988,6 +2073,10 @@ se encuentran incluidos en el Padrón:
 <div class="verificacion-fila">
 <div class="verificacion-label">Año de registro:</div>
 <div class="verificacion-valor" id="pubAnio"></div>
+</div>
+<div class="verificacion-fila">
+<div class="verificacion-label">Generada el:</div>
+<div class="verificacion-valor" id="pubEmision"></div>
 </div>
 <div class="verificacion-fila">
 <div class="verificacion-label">Vigencia hasta:</div>
@@ -2294,20 +2383,18 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 <div id="panelFrente" class="credencial">
 <div class="frente">
 
-<div class="titulo" style="left:70px;top:45px;">Nombre:</div>
-<div class="dato" id="vNombre" style="left:70px;top:82px;max-width:650px;"></div>
-
-<div class="titulo" style="left:70px;top:125px;">Organización:</div>
-<div class="dato" id="vOrganizacion" style="left:70px;top:162px;max-width:650px;"></div>
-
-<div class="titulo" style="left:70px;top:205px;">Giro:</div>
-<div class="dato" id="vGiro" style="left:70px;top:242px;max-width:650px;"></div>
-
-<div class="titulo" style="left:70px;top:285px;">Estatus:</div>
-<div class="dato" id="vEstatus" style="left:70px;top:322px;max-width:650px;"></div>
-
-<div class="titulo" style="left:70px;top:365px;">Dirección:</div>
-<div class="dato" id="vDireccion" style="left:70px;top:402px;font-size:20px;max-width:730px;"></div>
+<span class="esquina-plata inicio" aria-hidden="true"></span>
+<span class="esquina-plata fin" aria-hidden="true"></span>
+<img class="logo-frente" src="poder_comercio.png" alt="">
+<div class="marca-tarjeta">EL PODER DEL COMERCIO</div>
+<div class="placa-plata" id="vFolioFrente">EPC</div>
+<div class="ficha-frente">
+<div class="fila-tarjeta"><span class="etiqueta-tarjeta">Nombre:</span><div class="valor-tarjeta" id="vNombre"></div></div>
+<div class="fila-tarjeta"><span class="etiqueta-tarjeta">Organización:</span><div class="valor-tarjeta" id="vOrganizacion"></div></div>
+<div class="fila-tarjeta"><span class="etiqueta-tarjeta">Giro:</span><div class="valor-tarjeta" id="vGiro"></div></div>
+<div class="fila-tarjeta"><span class="etiqueta-tarjeta">Estatus:</span><div class="valor-tarjeta placa-plata" id="vEstatus"></div></div>
+<div class="fila-tarjeta"><span class="etiqueta-tarjeta">Dirección:</span><div class="valor-tarjeta" id="vDireccion"></div></div>
+</div>
 
 <div class="foto-frente" id="vFoto">FOTO</div>
 
@@ -2317,7 +2404,14 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 <div id="panelAtras" class="credencial oculto">
 <div class="atras">
 
-<div class="atras-operacion" id="vOperacion">OPERACIÓN</div>
+<span class="esquina-plata inicio" aria-hidden="true"></span>
+<span class="esquina-plata fin" aria-hidden="true"></span>
+<div class="marca-tarjeta">EL PODER DEL COMERCIO</div>
+<div class="banda-vigencia">
+<div id="vVigencia">VIGENCIA</div>
+<div id="vAnioVigencia" hidden></div>
+</div>
+<div class="atras-operacion placa-plata" id="vOperacion">OPERACIÓN</div>
 
 <div class="atras-texto">
 ESTA CREDENCIAL IDENTIFICA COMO EL SIGUIENTE REGISTRADO ANTE
@@ -2335,10 +2429,9 @@ ACTIVO
 <div class="qr-box">
 <div id="qrVisual"></div>
 </div>
+<div class="separador-reverso" aria-hidden="true"></div>
 
 <div class="escanee">ESCANEE PARA VALIDAR INSCRIPCIÓN</div>
-
-<div class="atras-titulo" id="vVigencia">VIGENCIA</div>
 
 </div>
 </div>
@@ -3640,12 +3733,20 @@ renderizarCredencial(data);
 
 function renderizarCredencial(data){
 document.getElementById("buscarEpc").value = soloNumero(data.epc);
+document.getElementById("vFolioFrente").textContent = epcCompleto(data.epc);
 document.getElementById("vNombre").textContent = `${data.nombre || ""} ${data.apellido || ""}`;
 document.getElementById("vOrganizacion").textContent = "EL PODER DEL COMERCIO";
 document.getElementById("vGiro").textContent = data.giro || "";
 document.getElementById("vEstatus").textContent = data.estatus || "";
 document.getElementById("vDireccion").textContent = data.direccion || "";
-document.getElementById("vVigencia").textContent = "VIGENCIA " + (data.tipo_credencial === "permanente" ? "PERMANENTE" : (data.vigencia || "SIN VIGENCIA"));
+const vigenteHasta = String(data.vigencia || "");
+const fechaISO = vigenteHasta.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+const fechaLocal = fechaISO ? `${fechaISO[3]}/${fechaISO[2]}/${fechaISO[1]}` : vigenteHasta;
+const permanente = data.tipo_credencial === "permanente";
+document.getElementById("vVigencia").textContent = permanente ? "VIGENCIA PERMANENTE" : (fechaLocal ? "VIGENCIA " + fechaLocal : "SIN VIGENCIA");
+const anioVigencia = document.getElementById("vAnioVigencia");
+anioVigencia.textContent = permanente ? "" : (fechaISO?.[1] || vigenteHasta.match(/\/([0-9]{4})$/)?.[1] || "");
+anioVigencia.hidden = !anioVigencia.textContent;
 document.getElementById("vOperacion").textContent = "OPERACIÓN DE " + (data.operacion_horario || "") + " DE " + (data.operacion_dias || "");
 
 const estado = (data.estatus || "").toUpperCase();
@@ -3683,6 +3784,8 @@ correctLevel:QRCode.CorrectLevel.H
 
 function limpiarCredencial(conservarBusqueda){
 credencialCargada = null;
+document.getElementById("vFolioFrente").textContent = "EPC";
+document.getElementById("vAnioVigencia").hidden = true;
 document.body.classList.remove("impresion-autorizada");
 document.getElementById("btnImprimir").disabled = true;
 document.getElementById("btnDescargarPdf").disabled = true;
@@ -4065,20 +4168,6 @@ const coincidencia = String(fecha).match(/^(\d{4})/);
 return coincidencia ? coincidencia[1] : "";
 }
 
-function fechaEmisionActual(){
-const partes = new Intl.DateTimeFormat("es-MX", {
-timeZone:"America/Mexico_City",
-day:"numeric",
-month:"long",
-year:"numeric"
-}).formatToParts(new Date());
-
-const dia = partes.find(p=>p.type === "day")?.value || "";
-const mes = partes.find(p=>p.type === "month")?.value || "";
-const anio = partes.find(p=>p.type === "year")?.value || "";
-return `${dia} DE ${mes.toUpperCase()} DE ${anio}`;
-}
-
 async function cargarVerificacionPublica(numero, token){
 const epc = epcCompleto(numero);
 let data;
@@ -4102,9 +4191,11 @@ document.getElementById("pubFolio").textContent = data.epc || "";
 document.getElementById("pubNombre").textContent = `${data.nombre || ""} ${data.apellido || ""}`;
 document.getElementById("pubDias").textContent = data.operacion_dias || "";
 document.getElementById("pubHorario").textContent = data.operacion_horario || "";
+// La función pública devuelve la fecha de generación de Supabase como YYYY-MM-DD.
+const fechaGeneracion = data.fecha_generacion || "";
 document.getElementById("pubAnio").textContent = obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
 const pubEmision = document.getElementById("pubEmision");
-if(pubEmision) pubEmision.textContent = fechaEmisionActual();
+if(pubEmision) pubEmision.textContent = fechaGeneracion ? fechaLargaMexico(fechaGeneracion) : "NO REGISTRADA";
 document.getElementById("pubVigencia").textContent = (data.tipo_credencial === "permanente" ? "PERMANENTE" : fechaLargaMexico(data.vigencia || "SIN VIGENCIA"));
 document.getElementById("pubGiro").textContent = data.giro || "";
 
