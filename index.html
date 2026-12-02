@@ -1944,6 +1944,7 @@ th{background:#14583e}
 .modal-vigencia .modal-acciones button{border:0;border-radius:11px;padding:13px 17px;font-size:14px;font-weight:800;cursor:pointer}
 .modal-vigencia .modal-acciones .cancelar{background:#e8ede8;color:#244735}
 .modal-vigencia .modal-acciones .confirmar{background:#a7283a;color:white}
+.modal-vigencia .modal-acciones .confirmar:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:530px){.app-header::after{display:none}.modal-vigencia .modal-body{padding:17px}.modal-vigencia .tipo-opciones{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.copoNavidad{animation:none;display:none}}
 @media print{#nieveNavidad,.modal-vigencia,.guia-temporal{display:none!important}.app-header::after{display:none!important}}
@@ -2246,7 +2247,7 @@ BUSCAR
 <label for="fechaCredencializacion">Fecha de credencialización:</label>
 <input type="date" id="fechaCredencializacion" onchange="actualizarVigenciaTemporal()">
 <label for="diasVigencia">Tipo de credencial:</label>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="tipoCredencialTexto" style="color:#176449;font-weight:800">SE DEFINIRÁ AL GUARDAR</span><select id="diasVigencia" onchange="actualizarVigenciaTemporal()" hidden><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="tipoCredencialTexto" style="color:#176449;font-weight:800">SE DEFINIRÁ AL GUARDAR</span><select id="diasVigencia" onchange="actualizarVigenciaTemporal()" hidden><option value="">SIN DURACIÓN</option><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select></div>
 <div class="guia-temporal">🎁 Antes de crear la credencial, el sistema preguntará si es temporal (15, 20 o 30 días) o permanente. La fecha de inicio será la de credencialización.</div>
 <label for="vigencia">Vigencia hasta:</label>
 <input type="text" id="vigencia" readonly style="font-weight:bold;">
@@ -2258,7 +2259,7 @@ BUSCAR
 <div class="modal-body"><div class="tipo-opciones">
 <label><input type="radio" name="tipoVigenciaModal" value="temporal" checked> Temporal ⏳<small>Válida por días específicos</small></label>
 <label><input type="radio" name="tipoVigenciaModal" value="permanente"> Permanente ✨<small>Sin fecha de vencimiento</small></label>
-</div><div id="duracionModal"><label for="diasModal">¿Por cuántos días?</label><select id="diasModal"><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select></div>
+</div><div id="duracionModal"><label for="diasModal">¿Por cuántos días?</label><select id="diasModal" required><option value="" disabled>SELECCIONA LA DURACIÓN</option><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select></div>
 <div id="resumenVigencia" role="status" aria-live="polite"></div>
 <div class="modal-acciones"><button type="button" class="cancelar" id="cancelarVigencia">CANCELAR</button><button type="button" class="confirmar" id="confirmarVigencia">CONFIRMAR Y CREAR</button></div></div></dialog>
 <input type="file" id="fotoInput" accept="image/*" class="oculto" onchange="cargarFoto(event)">
@@ -2527,6 +2528,8 @@ let generandoPdf = false;
 let guardandoCredencial = false;
 let gestionandoFaltas = false;
 let tipoCredencialSeleccionado = "temporal";
+// Únicas duraciones permitidas para credenciales temporales (el servidor valida lo mismo).
+const DURACIONES_TEMPORALES = [15,20,30];
 function decorarNavidad(){
  const cont=document.getElementById("nieveNavidad");
  if(!cont || cont.childElementCount) return;
@@ -2546,17 +2549,32 @@ function preguntarVigencia(){
   const resumen=document.getElementById("resumenVigencia");
   const cancelar=document.getElementById("cancelarVigencia");
   const confirmar=document.getElementById("confirmarVigencia");
-  dias.value="15";radios[0].checked=true;
+  // Sin duración preseleccionada: el administrador debe elegirla de forma explícita.
+  dias.value="";radios[0].checked=true;
   const actualizar=()=>{
    const temporal=radios.find(r=>r.checked)?.value!=="permanente";
+   // Permanente: se ocultan y deshabilitan los días y se borra cualquier duración elegida.
    duracion.hidden=!temporal;
+   dias.disabled=!temporal;
+   dias.required=temporal;
+   if(!temporal) dias.value="";
+   const diasElegidos=Number(dias.value);
+   const duracionValida=DURACIONES_TEMPORALES.includes(diasElegidos);
+   confirmar.disabled=temporal && !duracionValida;
    const fecha=document.getElementById("fechaCredencializacion").value;
-   resumen.textContent=temporal ? `Temporal de ${dias.value} días · Vence: ${fecha ? sumarDiasISO(fecha,Number(dias.value)):"SIN FECHA"}` : "Permanente · Sin vencimiento";
+   resumen.textContent=!temporal ? "Permanente · Sin vencimiento"
+    : !duracionValida ? "Selecciona si durará 15, 20 o 30 días."
+    : `Temporal de ${diasElegidos} días · Vence: ${fecha ? sumarDiasISO(fecha,diasElegidos):"SIN FECHA"}`;
   };
   const finalizar=valor=>{modal.removeEventListener("close",alCerrar);radios.forEach(r=>r.removeEventListener("change",actualizar));dias.removeEventListener("change",actualizar);cancelar.removeEventListener("click",alCancelar);confirmar.removeEventListener("click",alConfirmar);if(modal.open)modal.close();resolve(valor)};
   const alCerrar=()=>finalizar(null);
   const alCancelar=()=>finalizar(null);
-  const alConfirmar=()=>finalizar(radios.find(r=>r.checked)?.value==="permanente" ? {tipo:"permanente",dias:null} : {tipo:"temporal",dias:Number(dias.value)});
+  const alConfirmar=()=>{
+   if(radios.find(r=>r.checked)?.value==="permanente"){finalizar({tipo:"permanente",dias:null});return;}
+   const diasElegidos=Number(dias.value);
+   if(!DURACIONES_TEMPORALES.includes(diasElegidos)){actualizar();dias.focus();return;}
+   finalizar({tipo:"temporal",dias:diasElegidos});
+  };
   radios.forEach(r=>r.addEventListener("change",actualizar));dias.addEventListener("change",actualizar);
   cancelar.addEventListener("click",alCancelar);confirmar.addEventListener("click",alConfirmar);modal.addEventListener("close",alCerrar,{once:true});
   actualizar();modal.showModal();
@@ -3316,7 +3334,9 @@ document.getElementById("division").value = String(item.division || 1);
 document.getElementById("fechaCredencializacion").value = item.fecha_credencializacion || fechaHoyMexico();
 const permanente=item.tipo_credencial === "permanente" || (item.dias_vigencia == null && !item.vigencia);
 tipoCredencialSeleccionado=permanente?"permanente":"temporal";
-document.getElementById("diasVigencia").value = String(item.dias_vigencia || 15);
+// Una permanente nunca conserva días temporales en el formulario.
+document.getElementById("diasVigencia").value = permanente ? "" : String(item.dias_vigencia || 15);
+document.getElementById("diasVigencia").disabled = permanente;
 document.getElementById("tipoCredencialTexto").textContent = permanente ? "PERMANENTE" : `TEMPORAL · ${item.dias_vigencia || 15} DÍAS`;
 document.getElementById("vigencia").value = item.vigencia || "";
 document.getElementById("faltas").value = item.faltas || 0;
@@ -3445,8 +3465,28 @@ if(!["H","M"].includes(datos.sexo)){
 return "Selecciona un sexo válido.";
 }
 
-if(!["temporal","permanente"].includes(datos.tipo_credencial) || (datos.tipo_credencial === "temporal" && (![15,20,30].includes(datos.dias_vigencia) || !datos.vigencia)) || ![1,2].includes(datos.division) || !/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha_credencializacion)){
-return "Selecciona un tipo de credencial, división, fecha y duración válidos.";
+if(![1,2].includes(datos.division) || !/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha_credencializacion)){
+return "Selecciona una división y una fecha de credencialización válidas.";
+}
+
+if(!["temporal","permanente"].includes(datos.tipo_credencial)){
+return "Selecciona si la credencial es temporal o permanente.";
+}
+
+if(datos.tipo_credencial === "permanente"){
+if(datos.dias_vigencia != null || datos.vigencia){
+return "Una credencial permanente no puede tener una duración temporal.";
+}
+return "";
+}
+
+if(!DURACIONES_TEMPORALES.includes(datos.dias_vigencia)){
+return "Selecciona si la credencial temporal durará 15, 20 o 30 días.";
+}
+
+// El servidor recalcula el vencimiento con la fecha de inicio y los días.
+if(!datos.vigencia){
+return "No se pudo calcular la fecha de vencimiento. Revisa la fecha de credencialización.";
 }
 return "";
 }
@@ -3462,7 +3502,7 @@ return;
 const decision = await preguntarVigencia();
 if(!decision) return;
 tipoCredencialSeleccionado = decision.tipo;
-if(decision.tipo === "temporal") document.getElementById("diasVigencia").value=String(decision.dias);
+document.getElementById("diasVigencia").value = decision.tipo === "temporal" ? String(decision.dias) : "";
 actualizarVigenciaTemporal();
 const nuevo = datosFormulario();
 const errorValidacion = validarDatosCredencial(nuevo);
@@ -3679,7 +3719,8 @@ document.getElementById("operacion_dias").value = "";
 document.getElementById("operacion_horario").value = "";
 document.getElementById("fechaCredencializacion").value = fechaHoyMexico();
 document.getElementById("division").value = "1";
-document.getElementById("diasVigencia").value = "15";
+document.getElementById("diasVigencia").value = "";
+document.getElementById("diasVigencia").disabled = false;
 tipoCredencialSeleccionado = "temporal";
 document.getElementById("tipoCredencialTexto").textContent = "SE DEFINIRÁ AL GUARDAR";
 actualizarVigenciaTemporal();
@@ -3943,10 +3984,16 @@ return d.toISOString().slice(0,10);
 }
 function actualizarVigenciaTemporal(){
 const fecha=document.getElementById("fechaCredencializacion").value;
-const dias=Number(document.getElementById("diasVigencia").value);
-document.getElementById("vigencia").value=tipoCredencialSeleccionado === "permanente" ? "" : (fecha ? sumarDiasISO(fecha,dias) : "");
+const selectDias=document.getElementById("diasVigencia");
+const permanente=tipoCredencialSeleccionado === "permanente";
+// Permanente: sin días ni vencimiento. Temporal: vencimiento = inicio + días.
+selectDias.disabled=permanente;
+if(permanente) selectDias.value="";
+const dias=Number(selectDias.value);
+const duracionValida=DURACIONES_TEMPORALES.includes(dias);
+document.getElementById("vigencia").value=(!permanente && duracionValida && fecha) ? sumarDiasISO(fecha,dias) : "";
 const tipo=document.getElementById("tipoCredencialTexto");
-if(tipo && tipo.textContent !== "SE DEFINIRÁ AL GUARDAR") tipo.textContent=tipoCredencialSeleccionado === "permanente" ? "PERMANENTE" : `TEMPORAL · ${dias} DÍAS`;
+if(tipo && tipo.textContent !== "SE DEFINIRÁ AL GUARDAR") tipo.textContent=permanente ? "PERMANENTE" : (duracionValida ? `TEMPORAL · ${dias} DÍAS` : "TEMPORAL · SIN DURACIÓN");
 }
 async function abrirJornada(){
 if(!soloAdmin())return;
@@ -4158,6 +4205,23 @@ if(partes.length === 3) return `${parseInt(partes[0])} DE ${meses[parseInt(parte
 return fecha.toUpperCase();
 }
 
+// Convierte la fecha de Supabase a YYYY-MM-DD en America/Mexico_City.
+// "YYYY-MM-DD" ya viene convertida por el servidor; un timestamp se convierte aquí.
+function fechaISOMexico(valor){
+const texto = String(valor || "").trim();
+if(!texto) return "";
+if(/^\d{4}-\d{2}-\d{2}$/.test(texto)) return texto;
+
+// Un timestamp sin zona horaria se guarda en UTC en Supabase.
+const conZona = /([zZ]|[+-]\d{2}(:?\d{2})?)$/.test(texto) ? texto : texto.replace(" ","T") + "Z";
+const fecha = new Date(conZona.replace(" ","T"));
+if(Number.isNaN(fecha.getTime())) return "";
+
+const p = new Intl.DateTimeFormat("en-US",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(fecha);
+const v = t=>p.find(x=>x.type===t)?.value;
+return `${v("year")}-${v("month")}-${v("day")}`;
+}
+
 function obtenerAnioActual(){
 return new Date().getFullYear();
 }
@@ -4172,12 +4236,21 @@ async function cargarVerificacionPublica(numero, token){
 const epc = epcCompleto(numero);
 let data;
 
-try{
-data = await rpcPublica("app_verificacion_publica", {p_epc:epc, p_token:token || null}, "verificar la credencial");
-}catch(error){
-console.error(error);
+// Ambas consultas van en paralelo. Si la función de fecha aún no está instalada,
+// la verificación sigue funcionando y se usa la fecha que devuelva app_verificacion_publica.
+const [resultadoVerificacion, resultadoFecha] = await Promise.allSettled([
+rpcPublica("app_verificacion_publica", {p_epc:epc, p_token:token || null}, "verificar la credencial"),
+token ? rpcPublica("app_fecha_generacion_publica", {p_epc:epc, p_token:token}, "consultar la fecha de generación") : Promise.resolve(null)
+]);
+
+if(resultadoVerificacion.status === "fulfilled"){
+data = resultadoVerificacion.value;
+}else{
+console.error(resultadoVerificacion.reason);
 data = null;
 }
+if(resultadoFecha.status === "rejected") console.warn(resultadoFecha.reason);
+const fechaGeneracionServidor = resultadoFecha.status === "fulfilled" ? resultadoFecha.value : null;
 
 if(!data){
 document.getElementById("pubFolio").textContent = epc;
@@ -4191,9 +4264,9 @@ document.getElementById("pubFolio").textContent = data.epc || "";
 document.getElementById("pubNombre").textContent = `${data.nombre || ""} ${data.apellido || ""}`;
 document.getElementById("pubDias").textContent = data.operacion_dias || "";
 document.getElementById("pubHorario").textContent = data.operacion_horario || "";
-// La función pública devuelve la fecha de generación de Supabase como YYYY-MM-DD.
-const fechaGeneracion = data.fecha_generacion || "";
-document.getElementById("pubAnio").textContent = obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
+// Fecha de generación guardada en Supabase (columna fecha_registro), siempre en hora de México.
+const fechaGeneracion = fechaISOMexico(fechaGeneracionServidor || data.fecha_generacion || data.fecha_registro);
+document.getElementById("pubAnio").textContent = obtenerAnioRegistro(fechaGeneracion) || obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
 const pubEmision = document.getElementById("pubEmision");
 if(pubEmision) pubEmision.textContent = fechaGeneracion ? fechaLargaMexico(fechaGeneracion) : "NO REGISTRADA";
 document.getElementById("pubVigencia").textContent = (data.tipo_credencial === "permanente" ? "PERMANENTE" : fechaLargaMexico(data.vigencia || "SIN VIGENCIA"));
