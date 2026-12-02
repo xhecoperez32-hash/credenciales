@@ -8,12 +8,18 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#10543d">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://htthhjxlvvlcblbmelvf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://htthhjxlvvlcblbmelvf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+try{
+  const tema = localStorage.getItem("credenciales.tema");
+  if(tema === "claro" || tema === "oscuro") document.documentElement.dataset.tema = tema;
+}catch(error){}
+</script>
 
 <style>
 /* ================= SISTEMA DE DISEÑO ================= */
@@ -1905,50 +1911,7 @@ margin:0 auto!important;
 }
 }
 
-/* ===== NAVIDAD 2026: estilo exclusivo de la interfaz, sin cambiar la impresión ===== */
-:root{--navy:#114b39;--navy-2:#176449;--navy-3:#257b55;--amber:#ba8b36;--amber-2:#e6bc67;--bg:#f7f5ef;--surface-2:#f7faf7;--border:#e3e9df;--border-2:#c8d6ca;--ring:0 0 0 3px rgba(23,100,73,.20)}
-body{background:radial-gradient(ellipse at top left,rgba(178,38,52,.12),transparent 43%),radial-gradient(ellipse at top right,rgba(25,107,75,.12),transparent 42%),#f7f5ef}
-.login,.app{border:1px solid rgba(186,139,54,.38)}
-.login::before{background:linear-gradient(90deg,#ae2739,#dbaf57,#176449)}
-.app-header{position:relative;border-bottom:1px solid #e8eee7;margin-bottom:14px}
-.app-header::after{content:"❄️  FELICES FIESTAS  ❄️";margin-left:auto;color:#a7283a;font-size:12px;font-weight:900;letter-spacing:1.3px;text-align:right}
-.login h1,.app-titulo,.admin h1{color:#14583e}
-.app-subtitulo::after{content:" · Edición navideña 🎄";color:#ae2739;font-weight:700}
-.admin h1::before{background:linear-gradient(#e6bc67,#ae2739)}
-.tabs button.active,.subtabs button.active{background:#14583e}
-.tabs button.salir{background:#fff0f0;color:#a7283a}
-.barra-credencial{background:linear-gradient(110deg,#0c4536,#196649 75%,#bb8e38)}
-.login button:not(.volver-accesos),.opcion-acceso{background:linear-gradient(130deg,#14583e,#267a55)!important}
-.login .opcion-acceso.credencial-acceso{background:linear-gradient(130deg,#a7283a,#c14748)!important}
-th{background:#14583e}
-#nieveNavidad{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
-.copoNavidad{position:absolute;top:-26px;color:#a2bdd3;opacity:.6;font-size:17px;animation:caerNavidad linear infinite;text-shadow:0 0 7px #fff}
-@keyframes caerNavidad{0%{transform:translate3d(0,-30px,0) rotate(0)}100%{transform:translate3d(45px,105vh,0) rotate(240deg)}}
-.guia-temporal{grid-column:1/-1;font-size:13px;color:#176449;font-weight:700;background:#f0f8f0;border:1px solid #d6e7d7;border-radius:10px;padding:11px 14px;max-width:665px}
-.modal-vigencia{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 28px));max-height:calc(100vh - 30px);overflow:auto;color:#21352d;box-shadow:0 25px 90px #06231866}
-.modal-vigencia::backdrop{background:rgba(5,31,23,.7);backdrop-filter:blur(5px)}
-.modal-vigencia .modal-top{background:linear-gradient(115deg,#12533c,#21704d);padding:28px;color:white;border-bottom:5px solid #dfb458;text-align:center}
-.modal-vigencia .modal-top .arbol{font-size:39px;line-height:1}
-.modal-vigencia h2{color:white;margin:10px 0 6px;font-size:25px}
-.modal-vigencia .modal-top p{margin:0;font-size:14px;opacity:.9}
-.modal-vigencia .modal-body{padding:24px}
-.modal-vigencia .tipo-opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
-.modal-vigencia .tipo-opciones label{display:block;padding:16px 12px;cursor:pointer;border:2px solid #d7e2d7;border-radius:14px;text-align:center;background:#fff}
-.modal-vigencia .tipo-opciones label:has(input:checked){border-color:#186a49;background:#eaf7ee;box-shadow:0 0 0 2px #186a4922}
-.modal-vigencia .tipo-opciones input{height:auto;accent-color:#176449;margin-right:6px}
-.modal-vigencia .tipo-opciones small{display:block;font-size:12px;color:#64736a;margin-top:7px;font-weight:400}
-.modal-vigencia #duracionModal{padding:14px;border-radius:12px;background:#f5f9f4;border:1px solid #dbe7da}
-.modal-vigencia #duracionModal select{width:100%;margin-top:8px}
-.modal-vigencia #resumenVigencia{font-weight:700;font-size:14px;line-height:1.5;color:#15523a;padding:12px 0}
-.modal-vigencia .modal-acciones{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
-.modal-vigencia .modal-acciones button{border:0;border-radius:11px;padding:13px 17px;font-size:14px;font-weight:800;cursor:pointer}
-.modal-vigencia .modal-acciones .cancelar{background:#e8ede8;color:#244735}
-.modal-vigencia .modal-acciones .confirmar{background:#a7283a;color:white}
-.modal-vigencia .modal-acciones .confirmar:disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:530px){.app-header::after{display:none}.modal-vigencia .modal-body{padding:17px}.modal-vigencia .tipo-opciones{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.copoNavidad{animation:none;display:none}}
-@media print{#nieveNavidad,.modal-vigencia,.guia-temporal{display:none!important}.app-header::after{display:none!important}}
-/* Credencial azul noche y plata, compartida por pantalla, impresión y PDF. */
+/* Credencial compartida por pantalla, impresión y PDF. */
 #panelFrente,#panelAtras{
 --plata:linear-gradient(105deg,#8e969c,#f5f7f8 32%,#b4bcc2 58%,#fafafa 78%,#90999f);
 background-image:radial-gradient(ellipse at 50% 70%,#102a3a,#05131e 80%)!important;
@@ -2033,11 +1996,87 @@ left:157px;top:458px;width:800px;padding:7px 0;border:2px solid #b7c1c8;
 font-size:27px;color:white;
 }
 #panelAtras #vEstadoAtras{display:none}
+#selectorOrganizacion{
+width:min(760px,calc(100% - 32px));
+margin:clamp(24px,8vh,88px) auto;
+padding:clamp(20px,5vw,42px);
+background:#fff;border:1px solid #d9e2df;border-radius:24px;
+box-shadow:var(--shadow-lg);
+}
+#selectorOrganizacion h1{margin:0 0 8px;color:#103e32;font-size:clamp(24px,5vw,36px)}
+.selector-intro{margin:0 0 24px;color:var(--muted)}
+.selector-tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.organizacion-tarjeta{
+display:grid;justify-items:center;align-content:center;gap:8px;padding:20px 12px;
+min-height:205px;color:#123c30;background:#f9fcfa;text-align:center;text-decoration:none;
+border:1px solid #cbdad4;border-radius:16px;
+}
+.organizacion-tarjeta:hover,.organizacion-tarjeta:focus-visible{background:#eaf4ed;border-color:#287048;outline:2px solid #287048;outline-offset:2px}
+.organizacion-tarjeta img{width:90px;height:90px;object-fit:contain;background:#fff;border-radius:8px}
+.organizacion-tarjeta strong{font-size:18px}
+.organizacion-tarjeta small{color:#435950;font-size:13px}
+.volver-organizacion{display:inline-block;margin-top:18px;color:#12523a;font-weight:700}
+.aviso-organizacion{margin:16px 0 0;font-size:14px;line-height:1.45;color:#435950}
+.org-union .frente .marca-tarjeta{font-size:31px}
+[hidden]{display:none!important}
+@media(max-width:510px){.selector-tarjetas{grid-template-columns:1fr}.organizacion-tarjeta{min-height:165px}}
+@media print{#selectorOrganizacion{display:none!important}}
+
+/* ===== NAVIDAD 2026: solo decoración de la interfaz; la credencial, la impresión y el PDF no cambian =====
+   Los colores se aplican únicamente en tema claro; en tema oscuro solo se agregan la nieve y los letreros. */
+html:not([data-tema="oscuro"]){--navy:#114b39;--navy-2:#176449;--navy-3:#257b55;--amber:#ba8b36;--amber-2:#e6bc67;--bg:#f7f5ef;--surface-2:#f7faf7;--border:#e3e9df;--border-2:#c8d6ca;--ring:0 0 0 3px rgba(23,100,73,.20)}
+html:not([data-tema="oscuro"]) body{background:radial-gradient(ellipse at top left,rgba(178,38,52,.12),transparent 43%),radial-gradient(ellipse at top right,rgba(25,107,75,.12),transparent 42%),#f7f5ef}
+html:not([data-tema="oscuro"]) .login,html:not([data-tema="oscuro"]) .app,html:not([data-tema="oscuro"]) #selectorOrganizacion{border:1px solid rgba(186,139,54,.38)}
+.login::before{background:linear-gradient(90deg,#ae2739,#dbaf57,#176449)}
+.app-header{position:relative;border-bottom:1px solid var(--border);margin-bottom:14px}
+.app-header::after{content:"❄️  FELICES FIESTAS  ❄️";margin-left:auto;color:#a7283a;font-size:12px;font-weight:900;letter-spacing:1.3px;text-align:right}
+html[data-tema="oscuro"] .app-header::after{color:#f07d8c}
+html:not([data-tema="oscuro"]) .login h1,html:not([data-tema="oscuro"]) .app-titulo,html:not([data-tema="oscuro"]) .admin h1{color:#14583e}
+.app-subtitulo::after{content:" · Edición navideña 🎄";color:#ae2739;font-weight:700}
+html[data-tema="oscuro"] .app-subtitulo::after{color:#f07d8c}
+#tituloSelector::after{content:" 🎄"}
+.admin h1::before{background:linear-gradient(#e6bc67,#ae2739)}
+html:not([data-tema="oscuro"]) .tabs button.active,html:not([data-tema="oscuro"]) .subtabs button.active{background:#14583e}
+html:not([data-tema="oscuro"]) .tabs button.salir{background:#fff0f0;color:#a7283a}
+.barra-credencial{background:linear-gradient(110deg,#0c4536,#196649 75%,#bb8e38)}
+.login button:not(.volver-accesos),.opcion-acceso{background:linear-gradient(130deg,#14583e,#267a55)!important}
+.login .opcion-acceso.credencial-acceso{background:linear-gradient(130deg,#a7283a,#c14748)!important}
+html:not([data-tema="oscuro"]) th{background:#14583e}
+#nieveNavidad{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.copoNavidad{position:absolute;top:-26px;color:#a2bdd3;opacity:.6;font-size:17px;animation:caerNavidad linear infinite;text-shadow:0 0 7px #fff}
+@keyframes caerNavidad{0%{transform:translate3d(0,-30px,0) rotate(0)}100%{transform:translate3d(45px,105vh,0) rotate(240deg)}}
+@media(max-width:530px){.app-header::after{display:none}}
+@media(prefers-reduced-motion:reduce){.copoNavidad{animation:none;display:none}}
+@media print{#nieveNavidad{display:none!important}.app-header::after{display:none!important}}
 </style>
+<link rel="stylesheet" href="estilos-tema.css">
 </head>
 
 <body onload="arranque()">
 <div id="nieveNavidad" aria-hidden="true"></div>
+<div class="barra-tema">
+<div class="selector-tema" role="group" aria-label="Apariencia">
+<button type="button" id="temaClaro" aria-pressed="true" onclick="cambiarTema('claro')">Claro</button>
+<button type="button" id="temaOscuro" aria-pressed="false" onclick="cambiarTema('oscuro')">Oscuro</button>
+</div>
+</div>
+
+<main id="selectorOrganizacion" aria-labelledby="tituloSelector">
+<h1 id="tituloSelector">Selecciona tu organización</h1>
+<p class="selector-intro">Credenciales, padrón y asistencias</p>
+<div class="selector-tarjetas">
+<a class="organizacion-tarjeta" href="?org=epc">
+<img src="poder_comercio.png" alt="">
+<strong>El Poder del Comercio</strong>
+<small>Conexión al padrón de EPC</small>
+</a>
+<a class="organizacion-tarjeta" href="?org=union">
+<img src="union-comerciantes.jpg" alt="">
+<strong>Unión de Comerciantes</strong>
+<small>Creciendo Juntos</small>
+</a>
+</div>
+</main>
 
 <div id="verificacionPublica" class="verificacion-publica">
 <div class="verificacion-header">
@@ -2046,7 +2085,7 @@ font-size:27px;color:white;
 <p>(Este documento no sustituye la<br>Credencial)</p>
 </div>
 <div class="verificacion-header-right">
-<h2>EL PODER DEL COMERCIO</h2>
+<h2 data-org-nombre>EL PODER DEL COMERCIO</h2>
 <p>Folio: <span id="pubFolio"></span></p>
 </div>
 </div>
@@ -2061,7 +2100,7 @@ se encuentran incluidos en el Padrón:
 </div>
 <div class="verificacion-fila">
 <div class="verificacion-label">Organización:</div>
-<div class="verificacion-valor">EL PODER DEL COMERCIO</div>
+<div class="verificacion-valor" data-org-nombre>EL PODER DEL COMERCIO</div>
 </div>
 <div class="verificacion-fila">
 <div class="verificacion-label">Días de Operación:</div>
@@ -2076,7 +2115,7 @@ se encuentran incluidos en el Padrón:
 <div class="verificacion-valor" id="pubAnio"></div>
 </div>
 <div class="verificacion-fila">
-<div class="verificacion-label">Generada el:</div>
+<div class="verificacion-label">Creada el:</div>
 <div class="verificacion-valor" id="pubEmision"></div>
 </div>
 <div class="verificacion-fila">
@@ -2093,7 +2132,7 @@ se encuentran incluidos en el Padrón:
 </div>
 <div class="verificacion-foto" id="pubFoto">SIN FOTO</div>
 <div class="verificacion-logo">
-<img src="poder_comercio.png" alt="Logo El Poder del Comercio">
+<img src="poder_comercio.png" alt="Logo El Poder del Comercio" data-org-logo>
 </div>
 <div class="verificacion-linea"></div>
 <div class="verificacion-ubicacion-title">Ubicación:</div>
@@ -2103,9 +2142,9 @@ se encuentran incluidos en el Padrón:
 </div>
 </div>
 
-<div id="login" class="login portal-login">
-<img src="poder_comercio.png" class="login-logo" alt="" onerror="this.remove()">
-<h1>EL PODER DEL COMERCIO</h1>
+<div id="login" class="login portal-login" hidden>
+<img src="poder_comercio.png" class="login-logo" alt="" data-org-logo>
+<h1 data-org-nombre>EL PODER DEL COMERCIO</h1>
 <p class="portal-subtitulo">Acceso exclusivo para personal autorizado.</p>
 
 <div id="opcionesAcceso" class="opciones-acceso">
@@ -2113,12 +2152,11 @@ se encuentran incluidos en el Padrón:
 ACCESO ADMINISTRATIVO
 <span>Administración, captura y control de asistencias</span>
 </button>
-
 </div>
 
 <form id="panelLoginAdmin" class="panel-acceso" hidden onsubmit="event.preventDefault();entrar()">
-<h2>ACCESO ADMINISTRATIVO</h2>
-<p class="ayuda-acceso">Utiliza las mismas credenciales administrativas de siempre.</p>
+<h2 id="tituloAccesoAdmin">ACCESO ADMINISTRATIVO</h2>
+<p class="ayuda-acceso" id="ayudaAccesoAdmin">Utiliza las mismas credenciales administrativas de siempre.</p>
 <input type="text" id="loginUser" placeholder="Usuario" aria-label="Usuario administrativo" autocomplete="username">
 <input type="password" id="loginPass" placeholder="Contraseña" aria-label="Contraseña administrativa" autocomplete="current-password">
 <button id="btnLoginAdmin" type="submit">ENTRAR</button>
@@ -2134,15 +2172,17 @@ ACCESO ADMINISTRATIVO
 <button type="button" class="volver-accesos" onclick="volverTiposAcceso()">VOLVER</button>
 <p id="mensajeLoginCredencial" class="mensaje-login" role="status" aria-live="polite"></p>
 </form>
+<p class="aviso-organizacion" id="avisoOrganizacion" role="status"></p>
+<a class="volver-organizacion" href="?">Elegir organización</a>
 </div>
 
 <div id="app" class="app">
 
 <div class="app-header">
-<img src="poder_comercio.png" class="app-logo" alt="" onerror="this.remove()">
+<img src="poder_comercio.png" class="app-logo" alt="" data-org-logo>
 <div>
-<div class="app-titulo">EL PODER DEL COMERCIO</div>
-<div class="app-subtitulo">Sistema de credenciales</div>
+<div class="app-titulo" data-org-nombre>EL PODER DEL COMERCIO</div>
+<div class="app-subtitulo" id="subtituloApp">Sistema de credenciales</div>
 </div>
 </div>
 
@@ -2166,7 +2206,7 @@ ACCESO ADMINISTRATIVO
 
 <div class="admin-grid">
 
-<label for="epc">Número EPC:</label>
+<label for="epc" data-union-text="Número de folio:">Número EPC:</label>
 <div style="display:flex; gap:10px; align-items:center;">
 <input type="text" id="epc" placeholder="AUTOMÁTICO" style="width:300px;font-weight:bold;" readonly>
 <button id="btnGenerarEpc" class="buscar btn-mini" onclick="generarSiguienteEPC()">
@@ -2184,7 +2224,7 @@ BUSCAR
 </button>
 </div>
 
-<label for="buscarAdminEpc">Buscar EPC:</label>
+<label for="buscarAdminEpc" data-union-text="Buscar folio:">Buscar EPC:</label>
 <div style="display:flex; gap:10px; align-items:center;">
 <input type="text" id="buscarAdminEpc" placeholder="Ej: 3000" style="width:300px;">
 <button id="btnBuscarAdmin" class="buscar btn-mini" onclick="buscarAdmin()">
@@ -2244,24 +2284,19 @@ BUSCAR
 
 <label for="division">División:</label>
 <select id="division"><option value="1">DIVISIÓN 1</option><option value="2">DIVISIÓN 2</option></select>
-<label for="fechaCredencializacion">Fecha de credencialización:</label>
-<input type="date" id="fechaCredencializacion" onchange="actualizarVigenciaTemporal()">
-<label for="diasVigencia">Tipo de credencial:</label>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="tipoCredencialTexto" style="color:#176449;font-weight:800">SE DEFINIRÁ AL GUARDAR</span><select id="diasVigencia" onchange="actualizarVigenciaTemporal()" hidden><option value="">SIN DURACIÓN</option><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select></div>
-<div class="guia-temporal">🎁 Antes de crear la credencial, el sistema preguntará si es temporal (15, 20 o 30 días) o permanente. La fecha de inicio será la de credencialización.</div>
+<label for="fechaCreacion">Creada el:</label>
+<input type="text" id="fechaCreacion" value="SE REGISTRA AL GUARDAR" readonly>
+<label for="fechaCredencializacion">Válida desde:</label>
+<input type="date" id="fechaCredencializacion" onchange="ajustarFechasCredencial()">
 <label for="vigencia">Vigencia hasta:</label>
-<input type="text" id="vigencia" readonly style="font-weight:bold;">
+<div class="campo-vigencia">
+<input type="date" id="vigencia" aria-describedby="ayudaVigencia">
+<small id="ayudaVigencia">Selecciona el último día de vigencia.</small>
+<datalist id="fechasVigenciaEpc"></datalist>
+</div>
 
 </div>
 
-<dialog id="modalVigencia" class="modal-vigencia" aria-labelledby="tituloModalVigencia">
-<div class="modal-top"><div class="arbol" aria-hidden="true">🎄</div><h2 id="tituloModalVigencia">¿La credencial será temporal?</h2><p>Elige la vigencia antes de generar la nueva credencial</p></div>
-<div class="modal-body"><div class="tipo-opciones">
-<label><input type="radio" name="tipoVigenciaModal" value="temporal" checked> Temporal ⏳<small>Válida por días específicos</small></label>
-<label><input type="radio" name="tipoVigenciaModal" value="permanente"> Permanente ✨<small>Sin fecha de vencimiento</small></label>
-</div><div id="duracionModal"><label for="diasModal">¿Por cuántos días?</label><select id="diasModal" required><option value="" disabled>SELECCIONA LA DURACIÓN</option><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select></div>
-<div id="resumenVigencia" role="status" aria-live="polite"></div>
-<div class="modal-acciones"><button type="button" class="cancelar" id="cancelarVigencia">CANCELAR</button><button type="button" class="confirmar" id="confirmarVigencia">CONFIRMAR Y CREAR</button></div></div></dialog>
 <input type="file" id="fotoInput" accept="image/*" class="oculto" onchange="cargarFoto(event)">
 
 <div class="botones">
@@ -2280,7 +2315,7 @@ BUSCAR
 <thead>
 <tr>
 <th>ID</th>
-<th>EPC</th>
+<th data-union-text="Folio">EPC</th>
 <th>Nombre</th>
 <th>Apellido</th>
 <th>CURP</th>
@@ -2288,6 +2323,8 @@ BUSCAR
 <th>Tipo</th>
 <th>Estatus</th>
 <th>Faltas</th>
+<th>Creada el</th>
+<th>Vigencia hasta</th>
 </tr>
 </thead>
 <tbody id="tabla"></tbody>
@@ -2301,7 +2338,7 @@ BUSCAR
 <div class="admin">
 
 <h1>GESTIÓN DE USUARIOS DEL SISTEMA</h1>
-<p class="admin-descripcion">
+<p class="admin-descripcion" data-union-text="Asigna acceso a una cuenta con correo confirmado en Supabase Authentication.">
 Los usuarios se guardan en Supabase usando contraseña encriptada por la función crear_usuario.
 </p>
 
@@ -2331,7 +2368,7 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 </div>
 
 <div class="botones">
-<button class="guardar" onclick="guardarNuevoUsuario()" style="width:200px;">AGREGAR USUARIO</button>
+<button class="guardar" onclick="guardarNuevoUsuario()" style="width:200px;" data-union-text="ASIGNAR ACCESO">AGREGAR USUARIO</button>
 </div>
 
 <div class="tabla-usuarios">
@@ -2344,7 +2381,7 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 </tr>
 </thead>
 <tbody id="tablaUsuariosBody">
-<tr><td colspan="3">Por seguridad, la lista depende de políticas/RPC de Supabase.</td></tr>
+<tr><td colspan="3" data-union-text="No hay usuarios para mostrar.">Por seguridad, la lista depende de políticas/RPC de Supabase.</td></tr>
 </tbody>
 </table>
 </div>
@@ -2356,13 +2393,13 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 
 <div class="barra-credencial">
 <div class="marca-credencial">
-<img src="fecopse.png" class="logo" alt="Logo FECOPSE" onerror="this.style.display='none'">
-<span class="marca-texto">EL PODER DEL COMERCIO</span>
+<img src="fecopse.png" class="logo" alt="Logo FECOPSE" data-org-logo>
+<span class="marca-texto" data-org-nombre>EL PODER DEL COMERCIO</span>
 <span id="folioImpresion" class="folio-impresion">EPC-</span>
 </div>
 
 <div class="busqueda-credencial">
-<span class="epc-prefijo">EPC-</span>
+<span class="epc-prefijo" data-union-text="UC-">EPC-</span>
 <input type="search" id="buscarEpc" onkeydown="enterBuscar(event)" autocomplete="off" inputmode="text" enterkeyhint="search" autocapitalize="characters" spellcheck="false" aria-label="Número EPC a mostrar">
 </div>
 
@@ -2386,8 +2423,8 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 
 <span class="esquina-plata inicio" aria-hidden="true"></span>
 <span class="esquina-plata fin" aria-hidden="true"></span>
-<img class="logo-frente" src="poder_comercio.png" alt="">
-<div class="marca-tarjeta">EL PODER DEL COMERCIO</div>
+<img class="logo-frente" src="poder_comercio.png" alt="" data-org-logo>
+<div class="marca-tarjeta" data-org-nombre>EL PODER DEL COMERCIO</div>
 <div class="placa-plata" id="vFolioFrente">EPC</div>
 <div class="ficha-frente">
 <div class="fila-tarjeta"><span class="etiqueta-tarjeta">Nombre:</span><div class="valor-tarjeta" id="vNombre"></div></div>
@@ -2407,7 +2444,7 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 
 <span class="esquina-plata inicio" aria-hidden="true"></span>
 <span class="esquina-plata fin" aria-hidden="true"></span>
-<div class="marca-tarjeta">EL PODER DEL COMERCIO</div>
+<div class="marca-tarjeta" data-org-nombre>EL PODER DEL COMERCIO</div>
 <div class="banda-vigencia">
 <div id="vVigencia">VIGENCIA</div>
 <div id="vAnioVigencia" hidden></div>
@@ -2416,15 +2453,16 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 
 <div class="atras-texto">
 ESTA CREDENCIAL IDENTIFICA COMO EL SIGUIENTE REGISTRADO ANTE
-<span class="azul">EL PODER DEL COMERCIO</span>
+<span class="azul" data-org-nombre>EL PODER DEL COMERCIO</span>
 </div>
+<div id="vCreacion" class="fecha-creacion-tarjeta"></div>
 
 <div id="vEstadoAtras" style="position:absolute;left:220px;top:150px;width:280px;text-align:center;font-size:28px;font-weight:bold;">
 ACTIVO
 </div>
 
 <div class="cuadro" style="left:220px;">
-<img src="poder_comercio.png" alt="Logo El Poder del Comercio">
+<img src="poder_comercio.png" alt="Logo El Poder del Comercio" data-org-logo>
 </div>
 
 <div class="qr-box">
@@ -2457,7 +2495,7 @@ ACTIVO
 <div id="pantallaAsistencia" class="pantalla">
 <div class="asistencia-container">
 <h1 class="asistencia-titulo">Sistema de Asistencia y Accesos</h1>
-<p class="asistencia-ayuda">Selecciona una jornada abierta antes de escanear. Escanea el QR o escribe el EPC para confirmar asistencia.</p>
+<p class="asistencia-ayuda" data-union-text="Selecciona una jornada abierta. Escanea un QR de Unión o escribe su folio para registrar la asistencia.">Selecciona una jornada abierta antes de escanear. Escanea el QR o escribe el EPC para confirmar asistencia.</p>
 <div class="asistencia-jornada">
 <label for="jornadaEscaneo">Jornada:</label><select id="jornadaEscaneo"></select>
 <button type="button" class="buscar btn-mini" onclick="cargarJornadasEscaneo()">ACTUALIZAR JORNADAS</button></div>
@@ -2470,9 +2508,9 @@ ACTIVO
 <div class="asistencia-grid">
 <div class="foto-asistencia" id="asistenciaFoto">FOTO</div>
 <div class="asistencia-datos">
-<p><strong>EPC:</strong> <span id="asistenciaEpc"></span></p>
+<p><strong data-union-text="Folio:">EPC:</strong> <span id="asistenciaEpc"></span></p>
 <p><strong>Nombre:</strong> <span id="asistenciaNombre"></span></p>
-<p><strong>Organización:</strong> EL PODER DEL COMERCIO</p>
+<p><strong>Organización:</strong> <span data-org-nombre>EL PODER DEL COMERCIO</span></p>
 <p><strong>Giro:</strong> <span id="asistenciaGiro"></span></p>
 <p><strong>Días oper.:</strong> <span id="asistenciaDias"></span></p>
 <p><strong>Horario:</strong> <span id="asistenciaHorario"></span></p>
@@ -2504,6 +2542,14 @@ const SUPABASE_KEY = "sb_publishable_CjyA8MK4VMLbYd4_QizxxA_-sJE3v1V";
 const CREDENTIAL_PORTAL_URL = SUPABASE_URL + "/functions/v1/credential-portal";
 const CREDENTIAL_SESSION_KEY = "epc_credential_session";
 const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const params = new URLSearchParams(window.location.search);
+const esUnion = params.get("org") === "union";
+const dbUnion = esUnion ? supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{persistSession:false,detectSessionInUrl:false,storageKey:"union-admin"}
+}) : null;
+const organizacion = esUnion ? "UNIÓN DE COMERCIANTES" : "EL PODER DEL COMERCIO";
+const prefijoFolio = esUnion ? "UC-" : "EPC-";
+const nombreFolio = esUnion ? "folio" : "EPC";
 
 // Vigencia única de las credenciales (antes repetida en 7 lugares del código)
 const VIGENCIA_CREDENCIAL = "";
@@ -2527,9 +2573,19 @@ let generandoPdf = false;
 // Evita que pulsaciones repetidas ejecuten dos escrituras sobre el mismo registro.
 let guardandoCredencial = false;
 let gestionandoFaltas = false;
-let tipoCredencialSeleccionado = "temporal";
-// Únicas duraciones permitidas para credenciales temporales (el servidor valida lo mismo).
-const DURACIONES_TEMPORALES = [15,20,30];
+let vigenciaOriginal = "";
+const plazosEpc = [15,20,30];
+
+function cambiarTema(tema, guardar = true){
+  document.documentElement.dataset.tema = tema;
+  document.getElementById("temaClaro").setAttribute("aria-pressed", tema === "claro");
+  document.getElementById("temaOscuro").setAttribute("aria-pressed", tema === "oscuro");
+  document.querySelector('meta[name="theme-color"]').content = tema === "oscuro" ? "#0b1422" : "#eef2f8";
+  if(guardar){
+    try{ localStorage.setItem("credenciales.tema",tema); }catch(error){}
+  }
+}
+
 function decorarNavidad(){
  const cont=document.getElementById("nieveNavidad");
  if(!cont || cont.childElementCount) return;
@@ -2539,53 +2595,16 @@ function decorarNavidad(){
   copo.style.animationDuration=(13+i%9)+"s";copo.style.fontSize=(10+i%12)+"px";cont.appendChild(copo);
  }
 }
-function preguntarVigencia(){
- return new Promise(resolve=>{
-  const modal=document.getElementById("modalVigencia");
-  if(!modal || !modal.showModal){resolve(null);return;}
-  const radios=[...modal.querySelectorAll('input[name="tipoVigenciaModal"]')];
-  const dias=document.getElementById("diasModal");
-  const duracion=document.getElementById("duracionModal");
-  const resumen=document.getElementById("resumenVigencia");
-  const cancelar=document.getElementById("cancelarVigencia");
-  const confirmar=document.getElementById("confirmarVigencia");
-  // Sin duración preseleccionada: el administrador debe elegirla de forma explícita.
-  dias.value="";radios[0].checked=true;
-  const actualizar=()=>{
-   const temporal=radios.find(r=>r.checked)?.value!=="permanente";
-   // Permanente: se ocultan y deshabilitan los días y se borra cualquier duración elegida.
-   duracion.hidden=!temporal;
-   dias.disabled=!temporal;
-   dias.required=temporal;
-   if(!temporal) dias.value="";
-   const diasElegidos=Number(dias.value);
-   const duracionValida=DURACIONES_TEMPORALES.includes(diasElegidos);
-   confirmar.disabled=temporal && !duracionValida;
-   const fecha=document.getElementById("fechaCredencializacion").value;
-   resumen.textContent=!temporal ? "Permanente · Sin vencimiento"
-    : !duracionValida ? "Selecciona si durará 15, 20 o 30 días."
-    : `Temporal de ${diasElegidos} días · Vence: ${fecha ? sumarDiasISO(fecha,diasElegidos):"SIN FECHA"}`;
-  };
-  const finalizar=valor=>{modal.removeEventListener("close",alCerrar);radios.forEach(r=>r.removeEventListener("change",actualizar));dias.removeEventListener("change",actualizar);cancelar.removeEventListener("click",alCancelar);confirmar.removeEventListener("click",alConfirmar);if(modal.open)modal.close();resolve(valor)};
-  const alCerrar=()=>finalizar(null);
-  const alCancelar=()=>finalizar(null);
-  const alConfirmar=()=>{
-   if(radios.find(r=>r.checked)?.value==="permanente"){finalizar({tipo:"permanente",dias:null});return;}
-   const diasElegidos=Number(dias.value);
-   if(!DURACIONES_TEMPORALES.includes(diasElegidos)){actualizar();dias.focus();return;}
-   finalizar({tipo:"temporal",dias:diasElegidos});
-  };
-  radios.forEach(r=>r.addEventListener("change",actualizar));dias.addEventListener("change",actualizar);
-  cancelar.addEventListener("click",alCancelar);confirmar.addEventListener("click",alConfirmar);modal.addEventListener("close",alCerrar,{once:true});
-  actualizar();modal.showModal();
- });
-}
+
 
 async function arranque(){
 decorarNavidad();
-const params = new URLSearchParams(window.location.search);
+cambiarTema(document.documentElement.dataset.tema || "claro", false);
 const epc = params.get("epc");
 const token = params.get("token");
+const seleccion = params.get("org");
+if(seleccion !== null && !["epc","union"].includes(seleccion)) return;
+if(esUnion) aplicarIdentidadUnion();
 
 activarMayusculasAutomaticas();
 
@@ -2597,19 +2616,60 @@ window.addEventListener("beforeprint", prepararImpresion);
 
 if(epc){
 activarVistaMovil();
-document.getElementById("login").style.display = "none";
+document.getElementById("selectorOrganizacion").hidden = true;
 document.getElementById("app").style.display = "none";
 document.getElementById("verificacionPublica").style.display = "block";
 await cargarVerificacionPublica(epc, token);
 return;
 }
 
+if(!seleccion) return;
+document.getElementById("selectorOrganizacion").hidden = true;
+document.getElementById("login").hidden = false;
 document.getElementById("fechaCredencializacion").value = fechaHoyMexico();
-actualizarVigenciaTemporal();
+ajustarFechasCredencial();
 document.getElementById("fechaJornada").value = fechaHoyMexico();
 actualizarBotonesEstado(null);
 programarAjusteCredencial();
 sessionStorage.removeItem(CREDENTIAL_SESSION_KEY);
+}
+
+function aplicarIdentidadUnion(){
+document.body.classList.add("org-union");
+document.title = "Unión de Comerciantes - Credenciales";
+document.querySelectorAll("[data-org-nombre]").forEach(el => el.textContent = organizacion);
+document.querySelectorAll("[data-org-logo]").forEach(img => {
+  img.src = "union-comerciantes.jpg";
+  if(img.alt) img.alt = "Unión de Comerciantes – Creciendo Juntos";
+});
+document.querySelectorAll("[data-union-text]").forEach(el => el.textContent = el.dataset.unionText);
+document.getElementById("organizacion").value = organizacion;
+document.getElementById("subtituloApp").textContent = "Creciendo Juntos";
+document.getElementById("buscarEpc").setAttribute("aria-label", "Folio a mostrar");
+document.getElementById("inputAsistencia").placeholder = "ESCANEA QR O ESCRIBE FOLIO O NOMBRE";
+document.getElementById("inputAsistencia").setAttribute("aria-label", "Escanea QR o escribe folio o nombre");
+limpiarCredencial(false);
+const usuario = document.getElementById("loginUser");
+usuario.type = "email";
+usuario.placeholder = "Correo";
+usuario.setAttribute("aria-label","Correo administrativo");
+const cuenta = document.getElementById("uUser");
+cuenta.type = "email";
+cuenta.placeholder = "Correo de la cuenta";
+document.querySelector('label[for="uUser"]').textContent = "Correo:";
+document.querySelector('label[for="uPass"]').hidden = true;
+document.getElementById("uPass").hidden = true;
+document.getElementById("ayudaAccesoAdmin").textContent = "Usa el correo y la contraseña de tu cuenta administrativa de Unión.";
+}
+
+async function solicitarUnion(accion,parametros = {},descripcion = "continuar"){
+const {data,error} = await dbUnion.rpc("union_rpc",{p_accion:accion,p_parametros:parametros});
+if(error){
+const err = new Error(mensajeErrorBase(error,descripcion));
+err.original = error;
+throw err;
+}
+return data;
 }
 
 // La verificación pública se abre desde el QR en teléfonos: ahí sí se usa el ancho real del dispositivo.
@@ -2625,6 +2685,7 @@ meta.content = "width=device-width, initial-scale=1";
 }
 
 function seleccionarTipoAcceso(tipo){
+if(esUnion && tipo !== "admin") return;
 document.getElementById("opcionesAcceso").hidden = true;
 document.getElementById("panelLoginAdmin").hidden = tipo !== "admin";
 document.getElementById("panelLoginCredencial").hidden = tipo !== "credencial";
@@ -2653,6 +2714,7 @@ mensaje.className = "mensaje-login" + (texto ? " visible " + (tipo || "info") : 
 }
 
 async function portalCredencial(accion, datos, token){
+if(esUnion) throw new Error("Usa el acceso administrativo de Unión.");
 const controlador = new AbortController();
 const temporizador = setTimeout(()=>controlador.abort(),15000);
 
@@ -2757,10 +2819,35 @@ renderizarCredencial(credencial);
 async function entrar(){
 const usuario = document.getElementById("loginUser").value.trim();
 const pass = document.getElementById("loginPass").value;
+const boton = document.getElementById("btnLoginAdmin");
 
+if(boton.disabled) return;
 if(!usuario || !pass){
 alert("Escribe usuario y contraseña");
 return;
+}
+
+if(esUnion){
+  boton.disabled = true;
+  try{
+    const {error} = await dbUnion.auth.signInWithPassword({email:usuario,password:pass});
+    if(error) throw new Error("No se pudo iniciar sesión con ese correo y contraseña.");
+    try{
+      const perfil = await solicitarUnion("perfil",{},"entrar a Unión");
+      iniciarSesionPersonal(perfil, "", "");
+    }catch(error){
+      await dbUnion.auth.signOut({scope:"local"});
+      if(error.original?.code === "42501"){
+        throw new Error("Esta cuenta no tiene acceso a Unión de Comerciantes. Pide a un administrador que la habilite.");
+      }
+      throw error;
+    }
+  }catch(error){
+    alert(error.message);
+  }finally{
+    boton.disabled = false;
+  }
+  return;
 }
 
 const {data,error} = await db.rpc("login_usuario", {
@@ -2778,7 +2865,11 @@ alert("Usuario o contraseña incorrectos, o cuenta expirada.");
 return;
 }
 
-usuarioActual = data[0];
+iniciarSesionPersonal(data[0], usuario, pass);
+}
+
+function iniciarSesionPersonal(datosUsuario, usuario, pass){
+usuarioActual = datosUsuario;
 loginUsuarioActual = usuario;
 loginPasswordActual = pass;
 document.getElementById("loginPass").value = "";
@@ -2848,6 +2939,10 @@ try{ await portalCredencial("logout",{},token); }catch(error){}
 }
 }
 
+if(esUnion){
+  await dbUnion.auth.signOut({scope:"local"});
+}
+
 usuarioActual = null;
 loginUsuarioActual = "";
 loginPasswordActual = "";
@@ -2893,8 +2988,13 @@ return;
 }
 
 try{
-await rpcPrivada("app_cambiar_password", {p_password_nuevo:nueva}, "cambiar la contraseña");
-loginPasswordActual = nueva;
+if(esUnion){
+  const {error} = await dbUnion.auth.updateUser({password:nueva});
+  if(error) throw error;
+}else{
+  await rpcPrivada("app_cambiar_password", {p_password_nuevo:nueva}, "cambiar la contraseña");
+  loginPasswordActual = nueva;
+}
 cerrarCambioPassword();
 alert("Contraseña actualizada. Úsala la próxima vez que inicies sesión.");
 }catch(error){
@@ -2928,6 +3028,7 @@ if(!usuarioActual || !PANTALLAS[tipo]) return;
 if(tipo === "admin" && !puedeActualizar()) return;
 if((tipo === "usuarios" || tipo === "jornadas") && !soloAdmin()) return;
 if(tipo === "credencial" && !["admin","credencial"].includes(usuarioActual.rol)) return;
+if(tipo === "asistencia" && !["admin","asistencia","capturista"].includes(usuarioActual.rol)) return;
 
 Object.values(PANTALLAS).forEach(p=>{
 document.getElementById(p.pantalla).classList.remove("active");
@@ -2943,6 +3044,7 @@ setTimeout(()=>document.getElementById("inputAsistencia").focus(),200);
 }
 
 if(tipo === "credencial") programarAjusteCredencial();
+if(tipo === "usuarios" && esUnion) listarUsuariosUnion();
 }
 
 function mostrarCredencial(tipo){
@@ -2986,26 +3088,41 @@ document.getElementById("uVigencia").value = `${anio}-${mes}-${dia}`;
 async function guardarNuevoUsuario(){
 if(!soloAdmin()) return;
 
-const usuario = mayus(document.getElementById("uUser").value.trim());
+const entrada = document.getElementById("uUser");
+const usuario = esUnion ? entrada.value.trim() : mayus(entrada.value.trim());
 const pass = document.getElementById("uPass").value;
 const nombre = mayus(document.getElementById("uNombre").value.trim());
 const rol = document.getElementById("uRol").value;
 const vigencia = document.getElementById("uVigencia").value;
 
-if(!usuario || !pass || !nombre){
+if(!usuario || (!esUnion && !pass) || !nombre){
 alert("Llena todos los campos para crear el usuario.");
 return;
 }
 
-const {data,error} = await db.rpc("crear_usuario", {
+const datosUsuario = {p_nombre:nombre,p_rol:rol,p_vigencia:vigencia || null};
+let resultado;
+if(esUnion){
+  if(!entrada.validity.valid){
+    alert("Escribe un correo válido.");
+    return;
+  }
+  if(!confirm("¿Asignar el rol " + rol + " a " + usuario + " en Unión?")) return;
+  try{
+    resultado = {data:await solicitarUnion("asignar_usuario",{...datosUsuario,p_email:usuario},"asignar acceso")};
+  }catch(error){
+    resultado = {error};
+  }
+}else{
+resultado = await db.rpc("crear_usuario", {
 p_admin_usuario: loginUsuarioActual,
 p_admin_password: loginPasswordActual,
 p_usuario: usuario,
 p_password: pass,
-p_nombre: nombre,
-p_rol: rol,
-p_vigencia: vigencia || null
+...datosUsuario
 });
+}
+const {data,error} = resultado;
 
 if(error){
 alert("Error al crear usuario: " + error.message);
@@ -3018,6 +3135,21 @@ document.getElementById("uUser").value = "";
 document.getElementById("uPass").value = "";
 document.getElementById("uNombre").value = "";
 document.getElementById("uVigencia").value = "";
+if(esUnion) listarUsuariosUnion();
+}
+
+async function listarUsuariosUnion(){
+try{
+  const usuarios = await rpcPrivada("listar_usuarios", {}, "listar usuarios");
+  const tabla = document.getElementById("tablaUsuariosBody");
+  tabla.replaceChildren();
+  for(const usuario of usuarios){
+    const fila = tabla.insertRow();
+    for(const valor of [usuario.usuario, usuario.nombre, usuario.rol]) fila.insertCell().textContent = valor;
+  }
+}catch(error){
+  alert(error.message);
+}
 }
 
 // ================= UTILIDADES =================
@@ -3030,7 +3162,7 @@ const detalle = error && error.message ? error.message : "Error desconocido";
 const codigo = error && error.code ? error.code : "";
 
 if(codigo === "PGRST202" || /schema cache|function .* does not exist/i.test(detalle)){
-return "La actualización de la base de datos todavía no está instalada. Ejecuta primero 01_base_y_funciones.sql.\n\nDetalle: " + detalle;
+return "La función necesaria todavía no está disponible en Supabase.\n\nDetalle: " + detalle;
 }
 
 if(codigo === "42501" || /NO_AUTORIZADO/i.test(detalle)){
@@ -3045,15 +3177,35 @@ return "No se pudo " + accion + ": " + detalle;
 }
 
 async function rpcPrivada(nombre, parametros, accion){
+if(esUnion) return solicitarUnion(nombre,parametros || {},accion);
 if(!loginUsuarioActual || !loginPasswordActual){
 throw new Error("La sesión terminó. Vuelve a iniciar sesión.");
 }
 
-const {data,error} = await db.rpc(nombre, {
+const args = {
 p_usuario:loginUsuarioActual,
 p_password:loginPasswordActual,
 ...(parametros || {})
-});
+};
+const funcionesVigencia = {
+  epc_agregar_temporal:"epc_agregar_con_vigencia",
+  epc_actualizar_temporal:"epc_actualizar_con_vigencia"
+};
+let resultado;
+if(funcionesVigencia[nombre] && args.p_datos.vigencia){
+  resultado = await db.rpc(funcionesVigencia[nombre],args);
+  if(resultado.error?.code === "PGRST202"){
+    const dias = diasEntre(args.p_datos.fecha_credencializacion,args.p_datos.vigencia);
+    if(!plazosEpc.includes(dias)){
+      throw new Error("Hasta instalar la migración 05, EPC admite 15, 20 o 30 días después del inicio.");
+    }
+    // Mismos datos que enviaba la versión anterior a las funciones de 15/20/30 días.
+    resultado = await db.rpc(nombre,{...args,p_datos:{...args.p_datos,tipo_credencial:"temporal",dias_vigencia:dias}});
+  }
+}else{
+  resultado = await db.rpc(nombre,args);
+}
+const {data,error} = resultado;
 
 if(error){
 const err = new Error(mensajeErrorBase(error, accion));
@@ -3065,7 +3217,7 @@ return data;
 }
 
 async function rpcPublica(nombre, parametros, accion){
-const {data,error} = await db.rpc(nombre, parametros || {});
+const {data,error} = await db.rpc(esUnion ? "union_verificar_credencial" : nombre,parametros || {});
 if(error){
 const err = new Error(mensajeErrorBase(error, accion));
 err.original = error;
@@ -3112,7 +3264,8 @@ function activarMayusculasAutomaticas(){
 document.addEventListener("input", function(e){
 const el = e.target;
 if(!el || !el.tagName) return;
-if((el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.type !== "password" && el.type !== "file" && el.type !== "date"){
+if(esUnion && el.id === "inputAsistencia") return;
+if(el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && ["text","search","tel"].includes(el.type))){
 const inicio = el.selectionStart;
 const fin = el.selectionEnd;
 el.value = el.value.toUpperCase();
@@ -3166,6 +3319,11 @@ return uno;
 }
 
 function epcCompleto(valor){
+if(esUnion){
+  const folio = String(valor || "").trim().toUpperCase();
+  if(/^\d+$/.test(folio)) return prefijoFolio + folio;
+  return folio;
+}
 valor = extraerEpcDeEscaneo(valor);
 if(!valor) return "";
 
@@ -3174,11 +3332,12 @@ return "EPC-" + valor;
 }
 
 function soloNumero(valor){
-return (valor || "").toUpperCase().replace("EPC-","");
+return (valor || "").toUpperCase().replace(prefijoFolio,"");
 }
 
 function linkCredencial(epc, token){
-const url = new URL("https://poderdelcomercio.com/");
+const url = esUnion ? new URL(window.location.pathname, window.location.href) : new URL("https://poderdelcomercio.com/");
+if(esUnion) url.searchParams.set("org", "union");
 url.searchParams.set("epc", soloNumero(epc));
 if(token) url.searchParams.set("token", token);
 return url.toString();
@@ -3196,7 +3355,7 @@ if(data){
 input.value = soloNumero(data);
 return;
 }
-throw new Error("La base no devolvió un EPC.");
+throw new Error("La base no devolvió un " + nombreFolio + ".");
 }catch(error){
 input.value = "";
 alert(error.message || "No se pudo generar el EPC.");
@@ -3250,7 +3409,8 @@ ordenadas.forEach(item=>{
 const tr = document.createElement("tr");
 tr.tabIndex = 0;
 
-[item.id, item.epc, item.nombre, item.apellido, item.curp, item.sexo, item.tipo_ubicacion, item.estatus, item.faltas || 0]
+[item.id, item.epc, item.nombre, item.apellido, item.curp, item.sexo, item.tipo_ubicacion, item.estatus, item.faltas || 0,
+  fechaCreacionVisible(item) || "Sin registro", fechaISORegistro(item.vigencia_fecha || item.vigencia) || "Sin vencimiento"]
 .forEach(valor=>{
 const td = document.createElement("td");
 td.textContent = valor ?? "";
@@ -3331,14 +3491,11 @@ document.getElementById("direccion").value = item.direccion || "";
 document.getElementById("operacion_dias").value = item.operacion_dias || "";
 document.getElementById("operacion_horario").value = item.operacion_horario || "";
 document.getElementById("division").value = String(item.division || 1);
-document.getElementById("fechaCredencializacion").value = item.fecha_credencializacion || fechaHoyMexico();
-const permanente=item.tipo_credencial === "permanente" || (item.dias_vigencia == null && !item.vigencia);
-tipoCredencialSeleccionado=permanente?"permanente":"temporal";
-// Una permanente nunca conserva días temporales en el formulario.
-document.getElementById("diasVigencia").value = permanente ? "" : String(item.dias_vigencia || 15);
-document.getElementById("diasVigencia").disabled = permanente;
-document.getElementById("tipoCredencialTexto").textContent = permanente ? "PERMANENTE" : `TEMPORAL · ${item.dias_vigencia || 15} DÍAS`;
-document.getElementById("vigencia").value = item.vigencia || "";
+document.getElementById("fechaCreacion").value = fechaCreacionVisible(item) || "SIN REGISTRO";
+document.getElementById("fechaCredencializacion").value = fechaISORegistro(item.fecha_credencializacion || item.fecha_registro) || fechaHoyMexico();
+vigenciaOriginal = fechaISORegistro(item.vigencia_fecha || item.vigencia);
+document.getElementById("vigencia").value = vigenciaOriginal;
+ajustarFechasCredencial();
 document.getElementById("faltas").value = item.faltas || 0;
 
 const activo = (item.estatus || "ACTIVO").toUpperCase() === "ACTIVO";
@@ -3426,6 +3583,8 @@ ponerFoto(document.getElementById("previewFoto"), base64, "FOTO");
 }
 
 function datosFormulario(){
+const vigencia = document.getElementById("vigencia").value || null;
+const inicio = document.getElementById("fechaCredencializacion").value;
 return{
 epc:epcCompleto(document.getElementById("epc").value),
 nombre:mayus(document.getElementById("nombre").value),
@@ -3433,28 +3592,26 @@ apellido:mayus(document.getElementById("apellido").value),
 curp:mayus(document.getElementById("curp").value),
 sexo:mayus(document.getElementById("sexo").value),
 tipo_ubicacion:document.getElementById("tipoUbicacion").value,
-organizacion:"EL PODER DEL COMERCIO",
+organizacion,
 giro:mayus(document.getElementById("giro").value),
 telefono:mayus(document.getElementById("telefono").value),
 direccion:mayus(document.getElementById("direccion").value),
 operacion_dias:mayus(document.getElementById("operacion_dias").value),
 operacion_horario:convertirHorarioMilitar(document.getElementById("operacion_horario").value),
-vigencia:tipoCredencialSeleccionado === "permanente" ? null : document.getElementById("vigencia").value,
-tipo_credencial:tipoCredencialSeleccionado,
+vigencia,
 division:Number(document.getElementById("division").value),
-fecha_credencializacion:document.getElementById("fechaCredencializacion").value,
-dias_vigencia:tipoCredencialSeleccionado === "permanente" ? null : Number(document.getElementById("diasVigencia").value),
+fecha_credencializacion:inicio,
 foto_base64:fotoBase64
 };
 }
 
 function validarDatosCredencial(datos){
 if(!datos.epc || !datos.nombre || !datos.curp || !datos.sexo){
-return "EPC, nombre, CURP y sexo son obligatorios.";
+return "El " + nombreFolio + ", el nombre, la CURP y el sexo son obligatorios.";
 }
 
-if(!/^EPC-\d+$/.test(datos.epc)){
-return "El EPC debe contener un número válido.";
+if(!datos.epc.startsWith(prefijoFolio) || !/^\d+$/.test(soloNumero(datos.epc))){
+return "El " + nombreFolio + " debe contener un número válido.";
 }
 
 if(!/^[A-Z0-9]{18}$/.test(datos.curp)){
@@ -3465,28 +3622,15 @@ if(!["H","M"].includes(datos.sexo)){
 return "Selecciona un sexo válido.";
 }
 
-if(![1,2].includes(datos.division) || !/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha_credencializacion)){
-return "Selecciona una división y una fecha de credencialización válidas.";
+const registroExistente = Boolean(document.getElementById("id").value);
+if(![1,2].includes(datos.division) || !fechaISORegistro(datos.fecha_credencializacion)){
+return "Selecciona una división y fecha de inicio válidas.";
 }
-
-if(!["temporal","permanente"].includes(datos.tipo_credencial)){
-return "Selecciona si la credencial es temporal o permanente.";
+if(!datos.vigencia && (!registroExistente || vigenciaOriginal)){
+return "Selecciona la fecha de vigencia.";
 }
-
-if(datos.tipo_credencial === "permanente"){
-if(datos.dias_vigencia != null || datos.vigencia){
-return "Una credencial permanente no puede tener una duración temporal.";
-}
-return "";
-}
-
-if(!DURACIONES_TEMPORALES.includes(datos.dias_vigencia)){
-return "Selecciona si la credencial temporal durará 15, 20 o 30 días.";
-}
-
-// El servidor recalcula el vencimiento con la fecha de inicio y los días.
-if(!datos.vigencia){
-return "No se pudo calcular la fecha de vencimiento. Revisa la fecha de credencialización.";
+if(datos.vigencia && datos.vigencia < datos.fecha_credencializacion){
+return "La vigencia debe terminar en la fecha de inicio o después.";
 }
 return "";
 }
@@ -3498,12 +3642,6 @@ alert("No tienes permiso para guardar credenciales.");
 return;
 }
 
-// Confirmación dentro de la página, antes de crear el registro.
-const decision = await preguntarVigencia();
-if(!decision) return;
-tipoCredencialSeleccionado = decision.tipo;
-document.getElementById("diasVigencia").value = decision.tipo === "temporal" ? String(decision.dias) : "";
-actualizarVigenciaTemporal();
 const nuevo = datosFormulario();
 const errorValidacion = validarDatosCredencial(nuevo);
 
@@ -3517,7 +3655,6 @@ guardandoCredencial = true;
 try{
 // El EPC del formulario es una vista previa. La funcion de la base reserva
 // el EPC definitivo al guardar y puede devolver otro si hubo concurrencia.
-// La función de Supabase debe admitir tipo_credencial="permanente", dias_vigencia=null y vigencia=null.
 credencialCreada = await rpcPrivada("epc_agregar_temporal", {p_datos:nuevo}, "guardar la credencial");
 }catch(error){
 alert(error.message);
@@ -3527,7 +3664,7 @@ guardandoCredencial = false;
 }
 
 const epcAsignado = credencialCreada && credencialCreada.epc
-? "\nEPC asignado: " + credencialCreada.epc
+? "\n" + (esUnion ? "Folio" : "EPC") + " asignado: " + credencialCreada.epc
 : "";
 alert("Credencial agregada correctamente." + epcAsignado);
 limpiar();
@@ -3719,11 +3856,10 @@ document.getElementById("operacion_dias").value = "";
 document.getElementById("operacion_horario").value = "";
 document.getElementById("fechaCredencializacion").value = fechaHoyMexico();
 document.getElementById("division").value = "1";
-document.getElementById("diasVigencia").value = "";
-document.getElementById("diasVigencia").disabled = false;
-tipoCredencialSeleccionado = "temporal";
-document.getElementById("tipoCredencialTexto").textContent = "SE DEFINIRÁ AL GUARDAR";
-actualizarVigenciaTemporal();
+document.getElementById("fechaCreacion").value = "SE REGISTRA AL GUARDAR";
+vigenciaOriginal = "";
+document.getElementById("vigencia").value = "";
+ajustarFechasCredencial();
 document.getElementById("faltas").value = "0";
 document.getElementById("estatusCheck").checked = true;
 document.getElementById("estatusTexto").textContent = "ACTIVO";
@@ -3745,7 +3881,7 @@ async function buscarCredencial(){
 if(!soloAdmin()) return;
 const numero = document.getElementById("buscarEpc").value.trim();
 if(!numero){
-alert("Escribe el EPC que quieres buscar.");
+alert("Escribe el " + nombreFolio + " que quieres buscar.");
 return;
 }
 await cargarCredencial(numero, true);
@@ -3776,17 +3912,18 @@ function renderizarCredencial(data){
 document.getElementById("buscarEpc").value = soloNumero(data.epc);
 document.getElementById("vFolioFrente").textContent = epcCompleto(data.epc);
 document.getElementById("vNombre").textContent = `${data.nombre || ""} ${data.apellido || ""}`;
-document.getElementById("vOrganizacion").textContent = "EL PODER DEL COMERCIO";
+document.getElementById("vOrganizacion").textContent = organizacion;
 document.getElementById("vGiro").textContent = data.giro || "";
 document.getElementById("vEstatus").textContent = data.estatus || "";
 document.getElementById("vDireccion").textContent = data.direccion || "";
-const vigenteHasta = String(data.vigencia || "");
+const vigenteHasta = fechaISORegistro(data.vigencia_fecha || data.vigencia);
 const fechaISO = vigenteHasta.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 const fechaLocal = fechaISO ? `${fechaISO[3]}/${fechaISO[2]}/${fechaISO[1]}` : vigenteHasta;
-const permanente = data.tipo_credencial === "permanente";
-document.getElementById("vVigencia").textContent = permanente ? "VIGENCIA PERMANENTE" : (fechaLocal ? "VIGENCIA " + fechaLocal : "SIN VIGENCIA");
+document.getElementById("vVigencia").textContent = fechaLocal ? "VIGENCIA HASTA " + fechaLocal : "SIN VENCIMIENTO";
+const creacion = fechaCreacionVisible(data);
+document.getElementById("vCreacion").textContent = creacion ? "CREADA EL " + creacion : "";
 const anioVigencia = document.getElementById("vAnioVigencia");
-anioVigencia.textContent = permanente ? "" : (fechaISO?.[1] || vigenteHasta.match(/\/([0-9]{4})$/)?.[1] || "");
+anioVigencia.textContent = fechaISO?.[1] || "";
 anioVigencia.hidden = !anioVigencia.textContent;
 document.getElementById("vOperacion").textContent = "OPERACIÓN DE " + (data.operacion_horario || "") + " DE " + (data.operacion_dias || "");
 
@@ -3825,12 +3962,12 @@ correctLevel:QRCode.CorrectLevel.H
 
 function limpiarCredencial(conservarBusqueda){
 credencialCargada = null;
-document.getElementById("vFolioFrente").textContent = "EPC";
+document.getElementById("vFolioFrente").textContent = prefijoFolio.slice(0,-1);
 document.getElementById("vAnioVigencia").hidden = true;
 document.body.classList.remove("impresion-autorizada");
 document.getElementById("btnImprimir").disabled = true;
 document.getElementById("btnDescargarPdf").disabled = true;
-document.getElementById("folioImpresion").textContent = "EPC-";
+document.getElementById("folioImpresion").textContent = prefijoFolio;
 if(!conservarBusqueda) document.getElementById("buscarEpc").value = "";
 document.getElementById("vNombre").textContent = "";
 document.getElementById("vOrganizacion").textContent = "";
@@ -3838,6 +3975,7 @@ document.getElementById("vGiro").textContent = "";
 document.getElementById("vEstatus").textContent = "";
 document.getElementById("vDireccion").textContent = "";
 document.getElementById("vVigencia").textContent = "VIGENCIA";
+document.getElementById("vCreacion").textContent = "";
 document.getElementById("vOperacion").textContent = "OPERACIÓN";
 document.getElementById("vFoto").textContent = "FOTO";
 document.getElementById("vEstadoAtras").textContent = "";
@@ -3875,7 +4013,7 @@ return;
 }
 
 if(!credencialListaParaImprimir()){
-alert("El EPC escrito no coincide con la credencial cargada. Vuelve a buscarla antes de imprimir.");
+alert("El " + nombreFolio + " escrito no coincide con la credencial cargada. Vuelve a buscarla antes de imprimir.");
 return;
 }
 
@@ -3982,18 +4120,26 @@ const d = new Date(fecha+"T12:00:00Z");
 d.setUTCDate(d.getUTCDate()+dias);
 return d.toISOString().slice(0,10);
 }
-function actualizarVigenciaTemporal(){
-const fecha=document.getElementById("fechaCredencializacion").value;
-const selectDias=document.getElementById("diasVigencia");
-const permanente=tipoCredencialSeleccionado === "permanente";
-// Permanente: sin días ni vencimiento. Temporal: vencimiento = inicio + días.
-selectDias.disabled=permanente;
-if(permanente) selectDias.value="";
-const dias=Number(selectDias.value);
-const duracionValida=DURACIONES_TEMPORALES.includes(dias);
-document.getElementById("vigencia").value=(!permanente && duracionValida && fecha) ? sumarDiasISO(fecha,dias) : "";
-const tipo=document.getElementById("tipoCredencialTexto");
-if(tipo && tipo.textContent !== "SE DEFINIRÁ AL GUARDAR") tipo.textContent=permanente ? "PERMANENTE" : (duracionValida ? `TEMPORAL · ${dias} DÍAS` : "TEMPORAL · SIN DURACIÓN");
+function diasEntre(inicio, fin){
+return (Date.parse(fin) - Date.parse(inicio)) / 86400000;
+}
+function ajustarFechasCredencial(){
+const inicio = document.getElementById("fechaCredencializacion").value;
+const vigencia = document.getElementById("vigencia");
+const ayuda = document.getElementById("ayudaVigencia");
+vigencia.min = inicio;
+if(!inicio || esUnion){
+  ayuda.textContent = "Selecciona el último día de vigencia.";
+  return;
+}
+const opciones = plazosEpc.map(dias => sumarDiasISO(inicio,dias));
+vigencia.setAttribute("list","fechasVigenciaEpc");
+document.getElementById("fechasVigenciaEpc").replaceChildren(...opciones.map(fecha => {
+  const opcion = document.createElement("option");
+  opcion.value = fecha;
+  return opcion;
+}));
+ayuda.textContent = "Selecciona el último día de vigencia.";
 }
 async function abrirJornada(){
 if(!soloAdmin())return;
@@ -4027,7 +4173,7 @@ await cargarJornadasEscaneo();
 }catch(e){alert(e.message);}
 }
 async function cargarJornadasEscaneo(){
-if(!usuarioActual||!loginUsuarioActual)return;
+if(!usuarioActual || (!esUnion && !loginUsuarioActual))return;
 try{
 const data=await rpcPrivada("epc_listar_jornadas",{},"consultar jornadas");
 const select=document.getElementById("jornadaEscaneo");const anterior=select.value;
@@ -4058,11 +4204,15 @@ const valorOriginal = document.getElementById("inputAsistencia").value.trim();
 document.getElementById("inputAsistencia").value = "";
 
 if(!valorOriginal) return;
+if(!esUnion && (/^UC-\d+$/i.test(valorOriginal) || /[?&]org=union(?:[&#]|$)/i.test(valorOriginal))){
+  alert("Este folio pertenece a Unión de Comerciantes.");
+  return;
+}
 
 let data;
 try{
 const resultado = await rpcPrivada("epc_marcar_asistencia", {p_jornada_id:jornadaId,p_busqueda:valorOriginal}, "registrar la asistencia");
-data = resultado ? [resultado] : [];
+data = Array.isArray(resultado) ? resultado : (resultado ? [resultado] : []);
 }catch(error){
 alert(error.message);
 mostrarDataAsistencia(null, true);
@@ -4131,7 +4281,7 @@ document.getElementById("asistenciaNombre").textContent = `${data.nombre || ""} 
 document.getElementById("asistenciaGiro").textContent = data.giro || "";
 document.getElementById("asistenciaDias").textContent = data.operacion_dias || "";
 document.getElementById("asistenciaHorario").textContent = data.operacion_horario || "";
-document.getElementById("asistenciaVigencia").textContent = data.vigencia || "";
+document.getElementById("asistenciaVigencia").textContent = fechaISORegistro(data.vigencia_fecha || data.vigencia) || "Sin vencimiento";
 
 ponerFoto(document.getElementById("asistenciaFoto"), data.foto_base64, "SIN FOTO");
 
@@ -4140,7 +4290,7 @@ const estado = (data.estatus || "").toUpperCase();
 if(estado === "ACTIVO"){
     emitirSonido("ok");
     banner.style.background = "#16a34a";
-    banner.textContent = "ASISTENCIA REGISTRADA";
+    banner.textContent = data.asistencia_duplicada ? "ASISTENCIA YA REGISTRADA" : "ASISTENCIA REGISTRADA";
 }else{
     emitirSonido("error");
     banner.style.background = "#dc2626";
@@ -4205,23 +4355,6 @@ if(partes.length === 3) return `${parseInt(partes[0])} DE ${meses[parseInt(parte
 return fecha.toUpperCase();
 }
 
-// Convierte la fecha de Supabase a YYYY-MM-DD en America/Mexico_City.
-// "YYYY-MM-DD" ya viene convertida por el servidor; un timestamp se convierte aquí.
-function fechaISOMexico(valor){
-const texto = String(valor || "").trim();
-if(!texto) return "";
-if(/^\d{4}-\d{2}-\d{2}$/.test(texto)) return texto;
-
-// Un timestamp sin zona horaria se guarda en UTC en Supabase.
-const conZona = /([zZ]|[+-]\d{2}(:?\d{2})?)$/.test(texto) ? texto : texto.replace(" ","T") + "Z";
-const fecha = new Date(conZona.replace(" ","T"));
-if(Number.isNaN(fecha.getTime())) return "";
-
-const p = new Intl.DateTimeFormat("en-US",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(fecha);
-const v = t=>p.find(x=>x.type===t)?.value;
-return `${v("year")}-${v("month")}-${v("day")}`;
-}
-
 function obtenerAnioActual(){
 return new Date().getFullYear();
 }
@@ -4232,25 +4365,44 @@ const coincidencia = String(fecha).match(/^(\d{4})/);
 return coincidencia ? coincidencia[1] : "";
 }
 
+function fechaISORegistro(valor){
+const texto = String(valor || "").trim();
+const iso = texto.match(/^(\d{4}-\d{2}-\d{2})(?:$|[T ])/);
+const local = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+if(iso) return iso[1];
+if(local) return local[3] + "-" + local[2].padStart(2,"0") + "-" + local[1].padStart(2,"0");
+return "";
+}
+
+const horaMexico = new Intl.DateTimeFormat("es-MX", {
+  timeZone:"America/Mexico_City", dateStyle:"medium", timeStyle:"medium", hour12:false
+});
+function fechaCreacionVisible(item){
+const fuentes = [item.creado_en,item.created_at,item.fecha_generacion,item.fecha_registro].filter(Boolean);
+for(const fuente of fuentes){
+  const instante = String(fuente).trim();
+  if(/[T ]\d{2}:\d{2}/.test(instante)){
+    // Una marca de tiempo sin zona se muestra tal como quedó registrada.
+    if(!/(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(instante)) return instante.replace("T"," ");
+    const iso = instante.replace(" ","T").replace(/([+-]\d{2})$/,"$1:00");
+    const fecha = new Date(iso);
+    if(!Number.isNaN(+fecha)) return horaMexico.format(fecha);
+  }
+}
+const fecha = fuentes.map(fechaISORegistro).find(Boolean);
+return fecha ? fechaLargaMexico(fecha) : "";
+}
+
 async function cargarVerificacionPublica(numero, token){
 const epc = epcCompleto(numero);
 let data;
 
-// Ambas consultas van en paralelo. Si la función de fecha aún no está instalada,
-// la verificación sigue funcionando y se usa la fecha que devuelva app_verificacion_publica.
-const [resultadoVerificacion, resultadoFecha] = await Promise.allSettled([
-rpcPublica("app_verificacion_publica", {p_epc:epc, p_token:token || null}, "verificar la credencial"),
-token ? rpcPublica("app_fecha_generacion_publica", {p_epc:epc, p_token:token}, "consultar la fecha de generación") : Promise.resolve(null)
-]);
-
-if(resultadoVerificacion.status === "fulfilled"){
-data = resultadoVerificacion.value;
-}else{
-console.error(resultadoVerificacion.reason);
+try{
+data = await rpcPublica("app_verificacion_publica", {p_epc:epc, p_token:token || null}, "verificar la credencial");
+}catch(error){
+console.error(error);
 data = null;
 }
-if(resultadoFecha.status === "rejected") console.warn(resultadoFecha.reason);
-const fechaGeneracionServidor = resultadoFecha.status === "fulfilled" ? resultadoFecha.value : null;
 
 if(!data){
 document.getElementById("pubFolio").textContent = epc;
@@ -4264,16 +4416,15 @@ document.getElementById("pubFolio").textContent = data.epc || "";
 document.getElementById("pubNombre").textContent = `${data.nombre || ""} ${data.apellido || ""}`;
 document.getElementById("pubDias").textContent = data.operacion_dias || "";
 document.getElementById("pubHorario").textContent = data.operacion_horario || "";
-// Fecha de generación guardada en Supabase (columna fecha_registro), siempre en hora de México.
-const fechaGeneracion = fechaISOMexico(fechaGeneracionServidor || data.fecha_generacion || data.fecha_registro);
-document.getElementById("pubAnio").textContent = obtenerAnioRegistro(fechaGeneracion) || obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
+document.getElementById("pubAnio").textContent = obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
 const pubEmision = document.getElementById("pubEmision");
-if(pubEmision) pubEmision.textContent = fechaGeneracion ? fechaLargaMexico(fechaGeneracion) : "NO REGISTRADA";
-document.getElementById("pubVigencia").textContent = (data.tipo_credencial === "permanente" ? "PERMANENTE" : fechaLargaMexico(data.vigencia || "SIN VIGENCIA"));
+pubEmision.textContent = fechaCreacionVisible(data) || "NO REGISTRADA";
+const hasta = fechaISORegistro(data.vigencia_fecha || data.vigencia);
+document.getElementById("pubVigencia").textContent = hasta ? fechaLargaMexico(hasta) : "SIN VENCIMIENTO";
 document.getElementById("pubGiro").textContent = data.giro || "";
 
 document.getElementById("pubStatus").textContent = estado === "ACTIVO" ? "ACTIVA" : "INACTIVA";
-document.getElementById("pubStatus").style.color = estado === "ACTIVO" ? "#16a34a" : "#dc2626";
+document.getElementById("pubStatus").dataset.activa = estado === "ACTIVO";
 
 ponerFoto(document.getElementById("pubFoto"), data.foto_base64, "SIN FOTO");
 
