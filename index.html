@@ -3264,7 +3264,8 @@ function activarMayusculasAutomaticas(){
 document.addEventListener("input", function(e){
 const el = e.target;
 if(!el || !el.tagName) return;
-if(esUnion && el.id === "inputAsistencia") return;
+// El escaneo se envía tal cual: el enlace del QR distingue mayúsculas (epc=, token=).
+if(el.id === "inputAsistencia") return;
 if(el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && ["text","search","tel"].includes(el.type))){
 const inicio = el.selectionStart;
 const fin = el.selectionEnd;
