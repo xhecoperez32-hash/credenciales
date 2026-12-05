@@ -2194,7 +2194,8 @@ ACCESO ADMINISTRATIVO
 </div>
 
 <div class="tabs">
-<button id="tabAdmin" class="active" onclick="mostrarPantalla('admin')">Administrar credenciales</button>
+<button id="tabAdmin" class="active" onclick="abrirCredenciales('permanente')">Administrar credenciales</button>
+<button id="tabTemporales" onclick="abrirCredenciales('temporal')" style="display:none">Credenciales temporales</button>
 <button id="tabCredencial" onclick="mostrarPantalla('credencial')">Ver / imprimir credencial</button>
 <button id="tabAsistencia" onclick="mostrarPantalla('asistencia')">Escáner de Asistencia</button>
 <button id="tabJornadas" onclick="mostrarPantalla('jornadas')">Jornadas y faltas</button>
@@ -2206,7 +2207,7 @@ ACCESO ADMINISTRATIVO
 <div id="pantallaAdmin" class="pantalla active">
 <div class="admin">
 
-<h1>ADMINISTRAR CREDENCIALES</h1>
+<h1 id="tituloAdmin">ADMINISTRAR CREDENCIALES</h1>
 
 <input type="hidden" id="id">
 <input type="hidden" id="version" value="0">
@@ -2295,6 +2296,8 @@ BUSCAR
 <input type="text" id="fechaCreacion" value="SE REGISTRA AL GUARDAR" readonly>
 <label for="fechaCredencializacion">Válida desde:</label>
 <input type="date" id="fechaCredencializacion" onchange="ajustarFechasCredencial()">
+<label for="duracionEpc" id="lblDuracionEpc" hidden>Duración:</label>
+<select id="duracionEpc" onchange="ajustarFechasCredencial()" hidden><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select>
 <label for="vigencia">Vigencia hasta:</label>
 <div class="campo-vigencia">
 <input type="date" id="vigencia" aria-describedby="ayudaVigencia">
@@ -2587,6 +2590,8 @@ let guardandoCredencial = false;
 let gestionandoFaltas = false;
 let vigenciaOriginal = "";
 const plazosEpc = [15,20,30];
+// EPC: sección activa del menú ("permanente" = 1 año, "temporal" = 15/20/30 días).
+let seccionEpc = "permanente";
 
 function cambiarTema(tema, guardar = true){
   document.documentElement.dataset.tema = tema;
@@ -2906,6 +2911,8 @@ function aplicarPermisos(){
 const rol = usuarioActual ? usuarioActual.rol : "";
 
 document.getElementById("tabAdmin").style.display = "none";
+document.getElementById("tabTemporales").style.display = "none";
+if(!esUnion) document.getElementById("tabAdmin").textContent = "Credenciales permanentes";
 document.getElementById("tabCredencial").style.display = "none";
 document.getElementById("tabAsistencia").style.display = "none";
 document.getElementById("tabUsuarios").style.display = "none";
@@ -2915,6 +2922,7 @@ document.getElementById("btnSalir").style.display = "inline-block";
 
 if(rol === "admin"){
 document.getElementById("tabAdmin").style.display = "inline-block";
+if(!esUnion) document.getElementById("tabTemporales").style.display = "inline-block";
 document.getElementById("tabCredencial").style.display = "inline-block";
 document.getElementById("tabAsistencia").style.display = "inline-block";
 document.getElementById("tabUsuarios").style.display = "inline-block";
@@ -2922,6 +2930,7 @@ document.getElementById("tabJornadas").style.display = "inline-block";
 mostrarPantalla("admin");
 }else if(rol === "capturista"){
 document.getElementById("tabAdmin").style.display = "inline-block";
+if(!esUnion) document.getElementById("tabTemporales").style.display = "inline-block";
 document.getElementById("tabAsistencia").style.display = "inline-block";
 
 document.getElementById("btnBuscarAdmin").style.display = "none";
@@ -3055,6 +3064,12 @@ document.getElementById(p.tab).classList.remove("active");
 
 document.getElementById(PANTALLAS[tipo].pantalla).classList.add("active");
 document.getElementById(PANTALLAS[tipo].tab).classList.add("active");
+document.getElementById("tabTemporales").classList.remove("active");
+if(tipo === "admin" && !esUnion){
+  configurarSeccionEpc();
+  document.getElementById("tabAdmin").classList.toggle("active", seccionEpc === "permanente");
+  document.getElementById("tabTemporales").classList.toggle("active", seccionEpc === "temporal");
+}
 
 if(tipo === "asistencia"){
 cargarJornadasEscaneo();
@@ -3520,6 +3535,12 @@ document.getElementById("fechaCreacion").value = fechaCreacionVisible(item) || "
 document.getElementById("fechaCredencializacion").value = fechaISORegistro(item.fecha_credencializacion || item.fecha_registro) || fechaHoyMexico();
 vigenciaOriginal = fechaISORegistro(item.vigencia_fecha || item.vigencia);
 document.getElementById("vigencia").value = vigenciaOriginal;
+if(!esUnion){
+  const dias = Number(item.dias_vigencia);
+  seccionEpc = item.tipo_credencial || (plazosEpc.includes(dias) ? "temporal" : "permanente");
+  if(plazosEpc.includes(dias)) document.getElementById("duracionEpc").value = String(dias);
+  if(document.getElementById("pantallaAdmin").classList.contains("active")) mostrarPantalla("admin");
+}
 ajustarFechasCredencial();
 document.getElementById("faltas").value = item.faltas || 0;
 
@@ -3626,6 +3647,10 @@ operacion_horario:convertirHorarioMilitar(document.getElementById("operacion_hor
 vigencia,
 division:Number(document.getElementById("division").value),
 fecha_credencializacion:inicio,
+...(esUnion ? {} : {
+  tipo_credencial:seccionEpc,
+  dias_vigencia:seccionEpc === "temporal" ? Number(document.getElementById("duracionEpc").value) : null
+}),
 foto_base64:fotoBase64
 };
 }
@@ -4148,11 +4173,46 @@ return d.toISOString().slice(0,10);
 function diasEntre(inicio, fin){
 return (Date.parse(fin) - Date.parse(inicio)) / 86400000;
 }
+// EPC: abre la sección de credenciales permanentes o temporales.
+function abrirCredenciales(tipo){
+if(!esUnion && seccionEpc !== tipo){
+  const cargada = document.getElementById("id").value;
+  seccionEpc = tipo;
+  if(cargada) limpiar();
+}
+mostrarPantalla("admin");
+}
+function configurarSeccionEpc(){
+if(esUnion) return;
+const temporal = seccionEpc === "temporal";
+document.getElementById("tituloAdmin").textContent = temporal
+  ? "CREDENCIALES TEMPORALES (15, 20 O 30 DÍAS)" : "CREDENCIALES PERMANENTES (1 AÑO)";
+document.getElementById("lblDuracionEpc").hidden = !temporal;
+document.getElementById("duracionEpc").hidden = !temporal;
+const vigencia = document.getElementById("vigencia");
+vigencia.readOnly = true;
+vigencia.removeAttribute("list");
+ajustarFechasCredencial();
+}
+// Misma fecha un año después (29 de febrero → 28 de febrero), igual que la base de datos.
+function sumarAnioISO(fecha){
+const [a,m,d] = fecha.split("-").map(Number);
+const ultimo = new Date(Date.UTC(a+1,m,0)).getUTCDate();
+return `${a+1}-${String(m).padStart(2,"0")}-${String(Math.min(d,ultimo)).padStart(2,"0")}`;
+}
 function ajustarFechasCredencial(){
 const inicio = document.getElementById("fechaCredencializacion").value;
 const vigencia = document.getElementById("vigencia");
 const ayuda = document.getElementById("ayudaVigencia");
 vigencia.min = inicio;
+if(!esUnion){
+  const temporal = seccionEpc === "temporal";
+  const dias = Number(document.getElementById("duracionEpc").value);
+  vigencia.value = !inicio ? "" : (temporal ? sumarDiasISO(inicio,dias) : sumarAnioISO(inicio));
+  ayuda.textContent = temporal ? "Temporal: vence " + dias + " días después del inicio."
+                               : "Permanente: vence un año después del inicio.";
+  return;
+}
 if(!inicio || esUnion){
   ayuda.textContent = "Selecciona el último día de vigencia.";
   return;
