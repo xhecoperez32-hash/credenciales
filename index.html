@@ -2297,7 +2297,7 @@ BUSCAR
 <label for="fechaCredencializacion">Válida desde:</label>
 <input type="date" id="fechaCredencializacion" onchange="ajustarFechasCredencial()">
 <label for="duracionEpc" id="lblDuracionEpc" hidden>Duración:</label>
-<select id="duracionEpc" onchange="ajustarFechasCredencial()" hidden><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select>
+<select id="duracionEpc" onchange="ajustarFechasCredencial()" hidden><option value="">SELECCIONA LA DURACIÓN</option><option value="15">15 DÍAS</option><option value="20">20 DÍAS</option><option value="30">30 DÍAS</option></select>
 <label for="vigencia">Vigencia hasta:</label>
 <div class="campo-vigencia">
 <input type="date" id="vigencia" aria-describedby="ayudaVigencia">
@@ -3205,7 +3205,11 @@ return "La función necesaria todavía no está disponible en Supabase.\n\nDetal
 }
 
 if(codigo === "42501" || /NO_AUTORIZADO/i.test(detalle)){
-return "Tu sesión no tiene permiso para " + accion + ". Cierra sesión, vuelve a entrar y verifica tu rol.";
+// Pasa cuando Supabase ya no acepta el usuario y la contraseña de esta sesión
+// (por ejemplo, si la contraseña se cambió después de entrar) o el rol no alcanza.
+return "No se pudo " + accion + ": Supabase no aceptó tu usuario y contraseña, o tu rol no tiene permiso.\n\n" +
+"Si tu contraseña cambió, la sesión abierta ya no sirve: toca SALIR y vuelve a entrar con tu contraseña actual.\n\n" +
+"Detalle: " + detalle;
 }
 
 if(codigo === "23505" || /duplicate key|DUPLICAD/i.test(detalle)){
@@ -3538,7 +3542,8 @@ document.getElementById("vigencia").value = vigenciaOriginal;
 if(!esUnion){
   const dias = Number(item.dias_vigencia);
   seccionEpc = item.tipo_credencial || (plazosEpc.includes(dias) ? "temporal" : "permanente");
-  if(plazosEpc.includes(dias)) document.getElementById("duracionEpc").value = String(dias);
+  // Solo se precarga una duración válida; si no la tiene, hay que elegirla.
+  document.getElementById("duracionEpc").value = plazosEpc.includes(dias) ? String(dias) : "";
   if(document.getElementById("pantallaAdmin").classList.contains("active")) mostrarPantalla("admin");
 }
 ajustarFechasCredencial();
@@ -3675,6 +3680,15 @@ return "Selecciona un sexo válido.";
 const registroExistente = Boolean(document.getElementById("id").value);
 if(![1,2].includes(datos.division) || !fechaISORegistro(datos.fecha_credencializacion)){
 return "Selecciona una división y fecha de inicio válidas.";
+}
+// EPC: una temporal exige elegir 15, 20 o 30 días; una permanente nunca lleva días.
+if(!esUnion){
+  if(datos.tipo_credencial === "temporal" && !plazosEpc.includes(datos.dias_vigencia)){
+    return "Selecciona si la credencial temporal durará 15, 20 o 30 días.";
+  }
+  if(datos.tipo_credencial === "permanente" && datos.dias_vigencia != null){
+    return "Una credencial permanente no puede tener una duración de 15, 20 o 30 días.";
+  }
 }
 if(!datos.vigencia && (!registroExistente || vigenciaOriginal)){
 return "Selecciona la fecha de vigencia.";
@@ -3909,6 +3923,8 @@ document.getElementById("division").value = "1";
 document.getElementById("fechaCreacion").value = "SE REGISTRA AL GUARDAR";
 vigenciaOriginal = "";
 document.getElementById("vigencia").value = "";
+// Sin duración preseleccionada: en temporales hay que elegir 15, 20 o 30 días.
+document.getElementById("duracionEpc").value = "";
 ajustarFechasCredencial();
 document.getElementById("faltas").value = "0";
 document.getElementById("estatusCheck").checked = true;
@@ -4207,10 +4223,16 @@ const ayuda = document.getElementById("ayudaVigencia");
 vigencia.min = inicio;
 if(!esUnion){
   const temporal = seccionEpc === "temporal";
-  const dias = Number(document.getElementById("duracionEpc").value);
-  vigencia.value = !inicio ? "" : (temporal ? sumarDiasISO(inicio,dias) : sumarAnioISO(inicio));
-  ayuda.textContent = temporal ? "Temporal: vence " + dias + " días después del inicio."
-                               : "Permanente: vence un año después del inicio.";
+  // Permanente: los días quedan deshabilitados y vacíos. Temporal: hay que elegir 15, 20 o 30.
+  const selectDias = document.getElementById("duracionEpc");
+  selectDias.disabled = !temporal;
+  if(!temporal) selectDias.value = "";
+  const dias = Number(selectDias.value);
+  const diasValidos = plazosEpc.includes(dias);
+  vigencia.value = !inicio ? "" : (temporal ? (diasValidos ? sumarDiasISO(inicio,dias) : "") : sumarAnioISO(inicio));
+  ayuda.textContent = !temporal ? "Permanente: vence un año después del inicio."
+                    : (diasValidos ? "Temporal: vence " + dias + " días después del inicio."
+                                   : "Temporal: selecciona si durará 15, 20 o 30 días.");
   return;
 }
 if(!inicio || esUnion){
@@ -4478,6 +4500,23 @@ const fecha = fuentes.map(fechaISORegistro).find(Boolean);
 return fecha ? fechaLargaMexico(fecha) : "";
 }
 
+// Día de creación (YYYY-MM-DD) en hora de la Ciudad de México, para el QR público.
+function fechaCreacionISOMexico(item){
+const fuentes = [item.creado_en,item.created_at,item.fecha_generacion,item.fecha_registro].filter(Boolean);
+for(const fuente of fuentes){
+  const instante = String(fuente).trim();
+  if(/[T ]\d{2}:\d{2}/.test(instante) && /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(instante)){
+    const fecha = new Date(instante.replace(" ","T").replace(/([+-]\d{2})$/,"$1:00"));
+    if(Number.isNaN(+fecha)) continue;
+    const p = new Intl.DateTimeFormat("en-US",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(fecha);
+    const v = t => p.find(x => x.type === t)?.value;
+    return `${v("year")}-${v("month")}-${v("day")}`;
+  }
+}
+// Sin zona horaria o solo fecha: se toma el día tal como quedó registrado.
+return fuentes.map(fechaISORegistro).find(Boolean) || "";
+}
+
 async function cargarVerificacionPublica(numero, token){
 const epc = epcCompleto(numero);
 let data;
@@ -4501,9 +4540,11 @@ document.getElementById("pubFolio").textContent = data.epc || "";
 document.getElementById("pubNombre").textContent = `${data.nombre || ""} ${data.apellido || ""}`;
 document.getElementById("pubDias").textContent = data.operacion_dias || "";
 document.getElementById("pubHorario").textContent = data.operacion_horario || "";
-document.getElementById("pubAnio").textContent = obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
+// "Creada el" del QR: fecha guardada en Supabase, en hora de México, con formato "5 DE DICIEMBRE DE 2026".
+const creadaEl = fechaCreacionISOMexico(data);
+document.getElementById("pubAnio").textContent = obtenerAnioRegistro(creadaEl) || obtenerAnioRegistro(data.fecha_registro) || obtenerAnioActual();
 const pubEmision = document.getElementById("pubEmision");
-pubEmision.textContent = fechaCreacionVisible(data) || "NO REGISTRADA";
+pubEmision.textContent = creadaEl ? fechaLargaMexico(creadaEl) : "NO REGISTRADA";
 const hasta = fechaISORegistro(data.vigencia_fecha || data.vigencia);
 document.getElementById("pubVigencia").textContent = hasta ? fechaLargaMexico(hasta) : "SIN VENCIMIENTO";
 document.getElementById("pubGiro").textContent = data.giro || "";
