@@ -2018,6 +2018,13 @@ border:1px solid #cbdad4;border-radius:16px;
 .volver-organizacion{display:inline-block;margin-top:18px;color:#12523a;font-weight:700}
 .aviso-organizacion{margin:16px 0 0;font-size:14px;line-height:1.45;color:#435950}
 .org-union .frente .marca-tarjeta{font-size:31px}
+/* Unión: la credencial lleva los dos logotipos oficiales (Unión y El Poder del Comercio) y el QR. */
+.logo-aliado-epc{display:none}
+.org-union .logo-aliado-epc{display:block}
+.org-union .logo-frente-aliado{position:absolute;left:170px;top:24px;width:82px;height:82px;object-fit:contain;background:white;border-radius:50%;padding:3px}
+.org-union .frente .marca-tarjeta{left:262px;width:541px}
+.org-union #panelAtras .cuadro{flex-direction:column;gap:4px;padding:4px;box-sizing:border-box;background:white}
+.org-union #panelAtras .cuadro img{width:100%;height:calc(50% - 2px);object-fit:contain}
 [hidden]{display:none!important}
 @media(max-width:510px){.selector-tarjetas{grid-template-columns:1fr}.organizacion-tarjeta{min-height:165px}}
 @media print{#selectorOrganizacion{display:none!important}}
@@ -2343,6 +2350,9 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 </p>
 
 <div class="user-grid">
+<label for="uAlias" hidden>Nombre de usuario:</label>
+<input type="text" id="uAlias" placeholder="Ej: capturista3" autocapitalize="none" hidden>
+
 <label for="uUser">Usuario:</label>
 <input type="text" id="uUser" placeholder="Ej: CAPTURISTA3">
 
@@ -2424,6 +2434,7 @@ Los usuarios se guardan en Supabase usando contraseña encriptada por la funció
 <span class="esquina-plata inicio" aria-hidden="true"></span>
 <span class="esquina-plata fin" aria-hidden="true"></span>
 <img class="logo-frente" src="poder_comercio.png" alt="" data-org-logo>
+<img class="logo-aliado-epc logo-frente-aliado" src="poder_comercio.png" alt="Logo El Poder del Comercio">
 <div class="marca-tarjeta" data-org-nombre>EL PODER DEL COMERCIO</div>
 <div class="placa-plata" id="vFolioFrente">EPC</div>
 <div class="ficha-frente">
@@ -2463,6 +2474,7 @@ ACTIVO
 
 <div class="cuadro" style="left:220px;">
 <img src="poder_comercio.png" alt="Logo El Poder del Comercio" data-org-logo>
+<img class="logo-aliado-epc" src="poder_comercio.png" alt="Logo El Poder del Comercio">
 </div>
 
 <div class="qr-box">
@@ -2650,16 +2662,18 @@ document.getElementById("inputAsistencia").placeholder = "ESCANEA QR O ESCRIBE F
 document.getElementById("inputAsistencia").setAttribute("aria-label", "Escanea QR o escribe folio o nombre");
 limpiarCredencial(false);
 const usuario = document.getElementById("loginUser");
-usuario.type = "email";
-usuario.placeholder = "Correo";
-usuario.setAttribute("aria-label","Correo administrativo");
+usuario.placeholder = "Usuario";
+usuario.autocapitalize = "none";
+usuario.setAttribute("aria-label","Usuario administrativo de Unión");
 const cuenta = document.getElementById("uUser");
 cuenta.type = "email";
 cuenta.placeholder = "Correo de la cuenta";
-document.querySelector('label[for="uUser"]').textContent = "Correo:";
+document.querySelector('label[for="uUser"]').textContent = "Correo de la cuenta:";
+document.querySelector('label[for="uAlias"]').hidden = false;
+document.getElementById("uAlias").hidden = false;
 document.querySelector('label[for="uPass"]').hidden = true;
 document.getElementById("uPass").hidden = true;
-document.getElementById("ayudaAccesoAdmin").textContent = "Usa el correo y la contraseña de tu cuenta administrativa de Unión.";
+document.getElementById("ayudaAccesoAdmin").textContent = "Usa tu nombre de usuario y contraseña de Unión.";
 }
 
 async function solicitarUnion(accion,parametros = {},descripcion = "continuar"){
@@ -2830,8 +2844,12 @@ return;
 if(esUnion){
   boton.disabled = true;
   try{
-    const {error} = await dbUnion.auth.signInWithPassword({email:usuario,password:pass});
-    if(error) throw new Error("No se pudo iniciar sesión con ese correo y contraseña.");
+    // El nombre de usuario se valida en la base; Supabase Auth sigue guardando la contraseña.
+    const acceso = await dbUnion.rpc("union_acceso",{p_usuario:usuario,p_password:pass});
+    if(acceso.error) throw new Error(acceso.error.code === "54000" ? acceso.error.message : "No se pudo iniciar sesión. Inténtalo de nuevo.");
+    if(!acceso.data) throw new Error("Usuario o contraseña incorrectos.");
+    const {error} = await dbUnion.auth.signInWithPassword({email:acceso.data,password:pass});
+    if(error) throw new Error("Usuario o contraseña incorrectos.");
     try{
       const perfil = await solicitarUnion("perfil",{},"entrar a Unión");
       iniciarSesionPersonal(perfil, "", "");
@@ -3107,9 +3125,14 @@ if(esUnion){
     alert("Escribe un correo válido.");
     return;
   }
-  if(!confirm("¿Asignar el rol " + rol + " a " + usuario + " en Unión?")) return;
+  const alias = document.getElementById("uAlias").value.trim().toLowerCase();
+  if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(alias)){
+    alert("El nombre de usuario debe tener de 3 a 30 letras, números, punto, guion o guion bajo.");
+    return;
+  }
+  if(!confirm("¿Asignar el rol " + rol + " a " + alias + " (" + usuario + ") en Unión?")) return;
   try{
-    resultado = {data:await solicitarUnion("asignar_usuario",{...datosUsuario,p_email:usuario},"asignar acceso")};
+    resultado = {data:await solicitarUnion("asignar_usuario",{...datosUsuario,p_email:usuario,p_usuario_acceso:alias},"asignar acceso")};
   }catch(error){
     resultado = {error};
   }
@@ -3132,6 +3155,7 @@ return;
 alert(data || "USUARIO CREADO");
 
 document.getElementById("uUser").value = "";
+document.getElementById("uAlias").value = "";
 document.getElementById("uPass").value = "";
 document.getElementById("uNombre").value = "";
 document.getElementById("uVigencia").value = "";
@@ -3265,7 +3289,7 @@ document.addEventListener("input", function(e){
 const el = e.target;
 if(!el || !el.tagName) return;
 // El escaneo se envía tal cual: el enlace del QR distingue mayúsculas (epc=, token=).
-if(el.id === "inputAsistencia") return;
+if(el.id === "inputAsistencia" || (esUnion && ["loginUser","uAlias"].includes(el.id))) return;
 if(el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && ["text","search","tel"].includes(el.type))){
 const inicio = el.selectionStart;
 const fin = el.selectionEnd;
